@@ -1,0 +1,1035 @@
+  <!DOCTYPE html>
+  <html lang="pt-BR">
+  <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+      <title>Nymos Professional Tracker</title>
+      <style>
+          @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&family=Playfair+Display:ital,wght@0,600;1,600&family=Fira+Code:wght@400;700&family=Merriweather:wght@400;700&family=Poppins:wght@400;600;800&family=Caveat:wght@600&family=Pacifico&family=Quicksand:wght@500;700&display=swap');
+  
+          :root {
+              --bg-base: #050505; --bg-surface: #121212; --bg-elevated: #1c1c1c;
+              --text-main: #f0f0f0; --text-muted: #888888; --border: #333333;
+              --primary: #d30000; --primary-grad: linear-gradient(135deg, #d30000, #590000);
+              --primary-glow: rgba(211,0,0,0.4);
+              --success: #00e676; --warning: #ffea00; --danger: #ff1744;
+              --app-font: 'Nunito', sans-serif; --app-font-size: 14px;
+          }
+  
+          :root[data-theme="light"] {
+              --bg-base: #f8f9fa; --bg-surface: #ffffff; --bg-elevated: #f1f3f5;
+              --text-main: #212529; --text-muted: #868e96; --border: #dee2e6;
+              --primary-glow: rgba(211,0,0,0.15);
+          }
+  
+          * { margin: 0; padding: 0; box-sizing: border-box; font-family: var(--app-font); -webkit-tap-highlight-color: transparent; }
+          html, body { height: 100%; width: 100%; overflow: hidden; }
+          body { background-color: var(--bg-base); color: var(--text-main); font-size: var(--app-font-size); transition: background-color 0.3s, color 0.3s; background-size: cover; background-position: center; background-attachment: fixed; }
+          
+          .app-container { display: flex; flex-direction: column; height: 100dvh; background: rgba(0,0,0,var(--bg-opacity, 0.5)); backdrop-filter: blur(var(--bg-blur, 0px)); }
+          
+          /* NAVEGAÇÃO BASE */
+          .bottom-nav { background: var(--bg-surface); border-top: 1px solid var(--border); display: flex; justify-content: space-around; align-items: center; position: fixed; bottom: 0; left: 0; width: 100%; height: calc(65px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); z-index: 1000; box-shadow: 0 -5px 20px rgba(0,0,0,0.8); }
+          .tab { display: flex; flex-direction: column; align-items: center; color: var(--text-muted); text-decoration: none; font-size: 10px; font-weight: 700; padding: 5px; cursor: pointer; transition: 0.3s; width: 20%; justify-content: center; height: 100%; flex-shrink: 0; }
+          .tab.active { color: var(--primary); transform: translateY(-3px); }
+          .tab-icon { font-size: 20px; margin-bottom: 2px; text-shadow: 0 0 10px transparent; transition: 0.3s; }
+          .tab.active .tab-icon { text-shadow: 0 0 15px var(--primary-glow); }
+          .tab-fab { background: var(--primary-grad); color: #fff; width: 50px; height: 50px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 24px; transform: translateY(-20px); box-shadow: 0 5px 15px var(--primary-glow); transition: 0.3s; border: 3px solid var(--bg-base); }
+          .tab-fab:hover { transform: translateY(-23px) scale(1.05); }
+  
+          main { flex: 1; overflow-y: auto; padding: 20px 15px 100px 15px; scroll-behavior: smooth; position: relative; z-index: 1; height: 100%; }
+          .view { display: none; animation: fadeIn 0.3s ease; }
+          .view.active { display: block; }
+          @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  
+          /* FORMULÁRIOS E BOTÕES (ESTRUTURA BASE) */
+          .input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px; }
+          .input-group { display: flex; flex-direction: column; justify-content: flex-end; }
+          .input-group.full { grid-column: span 2; margin-bottom: 15px; }
+          label { display: block; font-size: 11px; font-weight: 900; color: var(--text-muted); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.5px; }
+          input, select, textarea { width: 100%; height: 46px; padding: 0 12px; background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text-main); border-radius: 10px; font-size: var(--app-font-size); outline: none; transition: 0.3s; box-sizing: border-box; display: flex; align-items: center; }
+          textarea { height: auto; min-height: 100px; padding: 12px; resize: vertical; }
+          input:focus, select:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 8px var(--primary-glow); }
+          input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1); cursor: pointer; }
+          
+          .btn-primary { width: 100%; height: 48px; background: var(--primary-grad); color: #fff; border: none; border-radius: 10px; font-size: var(--app-font-size); font-weight: 900; cursor: pointer; text-transform: uppercase; transition: 0.3s; box-shadow: 0 4px 15px var(--primary-glow); display: flex; align-items: center; justify-content: center; gap: 8px; }
+          .btn-primary:hover { transform: translateY(-2px); opacity: 0.95; box-shadow: 0 6px 20px var(--primary-glow); }
+          .btn-s { background: var(--bg-surface); border: 1px solid var(--border); color: var(--text-main); padding: 0 14px; height: 42px; border-radius: 8px; font-size: 12px; cursor: pointer; font-weight: bold; transition: 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+          .btn-s:hover { border-color: var(--primary); background: var(--primary-glow); }
+  
+          /* TOPO DA BIBLIOTECA E FILTROS */
+          .kotatsu-top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; gap: 10px; }
+          .search-container { flex: 1; position: relative; }
+          .search-container input { width: 100%; margin: 0; padding-left: 35px; border-radius: 20px; background: var(--bg-surface); border: 1px solid var(--border); box-shadow: inset 0 2px 5px rgba(0,0,0,0.2); }
+          .search-container span { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 14px; color: var(--text-muted); }
+          
+          .status-tabs { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 10px; scrollbar-width: none; }
+          .status-tabs::-webkit-scrollbar { display: none; }
+          .status-tab { padding: 6px 15px; background: var(--bg-surface); border-radius: 20px; font-size: 12px; font-weight: bold; color: var(--text-muted); cursor: pointer; white-space: nowrap; border: 1px solid var(--border); transition: 0.2s; }
+          .status-tab.active { background: var(--primary-grad); color: #fff; border-color: transparent; }
+          
+          .adv-filters { display: none; background: var(--bg-surface); padding: 15px; border-radius: 12px; margin-bottom: 15px; border: 1px solid var(--border); grid-template-columns: 1fr 1fr; gap: 10px; }
+          .adv-filters .full-width { grid-column: span 2; }
+          .filter-chips-container, .chips-container { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 5px; max-height: 120px; overflow-y: auto; padding-right: 5px; }
+          .filter-chip, .chip { background: var(--bg-elevated); color: var(--text-muted); border: 1px solid var(--border); padding: 5px 12px; border-radius: 15px; font-size: 11px; cursor: pointer; transition: 0.2s; white-space: nowrap; font-weight: bold; display: flex; align-items: center; justify-content: center; height: 32px; }
+          .filter-chip:hover, .chip:hover { border-color: var(--primary); color: var(--text-main); }
+          .filter-chip.active, .chip.active { background: var(--danger); color: #fff; border-color: var(--danger); box-shadow: 0 0 10px rgba(255,23,68,0.5); }
+  
+          /* IMPORTAÇÃO AUTOMÁTICA PROFISSIONAL */
+          .auto-import-box { background: linear-gradient(145deg, var(--bg-surface), var(--bg-elevated)); border: 1px solid var(--border); padding: 15px; border-radius: 12px; margin-bottom: 20px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.3); border-left: 4px solid var(--primary); } 
+          .auto-import-box p { font-size: 12px; color: var(--text-main); margin-bottom: 0; font-weight: 900; text-transform: uppercase; display: flex; align-items: center; gap: 8px;}
+          .auto-import-box .icon-robot { color: var(--primary); font-size: 18px; }
+          /* === FORMATO FÍSICO DA GRADE DA BIBLIOTECA (20 LAYOUTS) === */
+          .grid { display: grid; gap: 15px; position: relative; }
+          .card { background: var(--bg-surface); border-radius: 12px; overflow: hidden; position: relative; cursor: pointer; display: flex; flex-direction: column; border: 1px solid transparent; z-index: 1; transition: 0.3s; }
+          .card-img-wrapper { position: relative; width: 100%; aspect-ratio: 2/3; overflow: hidden; background: var(--bg-elevated); }
+          .card img { width: 100%; height: 100%; object-fit: cover; transition: 0.4s; }
+          .fallback-cover { width: 100%; height: 100%; background: var(--primary-grad); display: flex; align-items: center; justify-content: center; text-align: center; padding: 10px; font-size: 13px; font-weight: 900; color: #fff; text-shadow: 1px 1px 3px rgba(0,0,0,0.8); line-height: 1.2; word-break: break-word; }
+          .card-info { padding: 12px; flex: 1; display: flex; flex-direction: column; justify-content: flex-start; z-index: 2; position: relative; }
+          .card-title { font-size: 13px; font-weight: 900; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: var(--text-main); }
+          .card-author { font-size: 11px; color: var(--text-muted); margin-top: 5px; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; font-weight: 600; }
+          .card-badge { position: absolute; top: 8px; left: 8px; background: rgba(0,0,0,0.85); color: #fff; padding: 4px 8px; border-radius: 6px; font-size: 9px; font-weight: bold; border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(4px); text-transform: uppercase; z-index: 5; }
+          .card-badge-new { position: absolute; top: 8px; right: 8px; background: var(--primary); color: #fff; padding: 4px 8px; border-radius: 6px; font-size: 9px; font-weight: 900; box-shadow: 0 0 10px var(--primary-glow); z-index: 5; text-transform: uppercase; }
+          
+          .lay-classic { grid-template-columns: repeat(auto-fill, minmax(115px, 1fr)); }
+          .lay-compact { grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 10px; } .lay-compact .card-title { font-size: 11px; -webkit-line-clamp: 1; } .lay-compact .card-author { display: none; } .lay-compact .card-info { padding: 8px; }
+          .lay-list { grid-template-columns: 1fr; } .lay-list .card { flex-direction: row; height: 110px; align-items: center; } .lay-list .card-img-wrapper { width: 75px; flex-shrink: 0; border-radius: 12px 0 0 12px; } .lay-list .card-info { padding: 10px 15px; justify-content: center; }
+          .lay-minimal { grid-template-columns: repeat(auto-fill, minmax(115px, 1fr)); } .lay-minimal .card-img-wrapper { aspect-ratio: unset; height: 180px; } .lay-minimal .card-info { position: absolute; bottom: 0; width: 100%; background: linear-gradient(transparent, rgba(0,0,0,0.95)); padding: 20px 10px 10px 10px; } .lay-minimal .card-author { display: none; } .lay-minimal .card-title { color: #fff; }
+          .lay-book { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); } .lay-book .card { border-radius: 4px 12px 12px 4px; box-shadow: 5px 5px 15px rgba(0,0,0,0.5); } .lay-book .card-img-wrapper { border-left: 8px solid #222; border-radius: 4px 12px 0 0; }
+          .lay-circular { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 15px; } .lay-circular .card { background: transparent; border: none; align-items: center; text-align: center; } .lay-circular .card-img-wrapper { width: 100px; height: 100px; border-radius: 50%; aspect-ratio: 1/1; border: 3px solid var(--bg-surface); } .lay-circular .card-info { padding: 10px 0; } .lay-circular .card-badge { top: 75px; left: 50%; transform: translateX(-50%); }
+          .lay-polaroid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 20px; } .lay-polaroid .card { padding: 10px 10px 20px 10px; border-radius: 4px; background: #fff; color: #111; } .lay-polaroid .card-title { font-family: 'Pacifico', cursive; text-align: center; font-size: 14px; margin-top: 8px; color: #111; } .lay-polaroid .card-author { display:none; } .lay-polaroid .card-badge { top: 15px; left: 15px; }
+          .lay-masonry { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); } .lay-masonry .card-img-wrapper { aspect-ratio: unset; height: auto; } .lay-masonry .card img { position: relative; height: auto; }
+          .lay-banner { grid-template-columns: 1fr; } .lay-banner .card { flex-direction: row; height: 120px; } .lay-banner .card-img-wrapper { position: absolute; width: 100%; height: 100%; opacity: 0.35; } .lay-banner .card-info { z-index: 2; padding: 20px; width: 100%; background: linear-gradient(to right, rgba(0,0,0,0.95) 40%, transparent); justify-content: center; } .lay-banner .card-title { font-size: 16px; color: #fff; }
+          .lay-netflix { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 10px; } .lay-netflix .card { flex: 0 0 130px; scroll-snap-align: start; }
+          .lay-ticket { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); } .lay-ticket .card { border-left: 3px dashed var(--primary); border-radius: 0 12px 12px 0; }
+          .lay-vinyl { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); } .lay-vinyl .card { background: transparent; border: none; align-items: center; overflow: visible; box-shadow: none; } .lay-vinyl .card-img-wrapper { border-radius: 50%; width: 100px; height: 100px; position: relative; overflow: hidden; border: 5px solid #111; } .lay-vinyl .card-img-wrapper::after { content:''; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:25px; height:25px; background:var(--bg-base); border-radius:50%; border:2px solid var(--border); z-index: 3; }
+          .lay-manga { grid-template-columns: repeat(auto-fill, minmax(115px, 1fr)); } .lay-manga .card { border-radius: 0; border: 2px solid var(--text-main); box-shadow: 5px 5px 0 var(--border); } .lay-manga .card-title { font-family: 'Caveat', cursive; font-size: 16px; }
+          .lay-grid-lg { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); } .lay-grid-lg .card-title { font-size: 15px; }
+          .lay-grid-sm { grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 8px; } .lay-grid-sm .card-info { padding: 5px; } .lay-grid-sm .card-title { font-size: 10px; }
+          .lay-stamp { grid-template-columns: repeat(auto-fill, minmax(115px, 1fr)); } .lay-stamp .card { padding: 8px; border: 2px dashed var(--border); border-radius: 0; background: var(--bg-elevated); }
+          .lay-elegant { grid-template-columns: repeat(auto-fill, minmax(115px, 1fr)); gap: 20px; } .lay-elegant .card { border-radius: 0; border: none; border-bottom: 3px solid var(--primary); background: transparent; } .lay-elegant .card-img-wrapper { border-radius: 0; }
+          .lay-brutalist { grid-template-columns: repeat(auto-fill, minmax(115px, 1fr)); gap: 15px; } .lay-brutalist .card { border: 3px solid var(--text-main); border-radius: 0; box-shadow: -6px 6px 0 var(--primary); }
+          .lay-floating { grid-template-columns: repeat(auto-fill, minmax(115px, 1fr)); gap: 20px; } .lay-floating .card { background: transparent; border: none; border-radius: 16px; } .lay-floating .card-img-wrapper { border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.8); } .lay-floating .card-info { position: absolute; bottom: 0; background: linear-gradient(transparent, #000); width: 100%; border-radius: 0 0 16px 16px; padding: 25px 10px 10px 10px; } .lay-floating .card-title { color: #fff; }
+          .lay-zine { grid-template-columns: repeat(auto-fill, minmax(115px, 1fr)); gap: 15px; } .lay-zine .card { transform: rotate(calc(-3deg + 6deg * var(--random, 0.5))); border-radius: 0; padding: 6px; background: #fff; color: #000; } .lay-zine .card-title { text-transform: uppercase; font-weight: 900; color: #000; }
+  
+          /* === TEXTURAS DE COBERTURA (20 OPÇÕES DINÂMICAS) === */
+          .tex-default .card { border: 1px solid var(--border); }
+          .tex-glass .card { background: rgba(255,255,255,0.03); backdrop-filter: blur(15px); border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 8px 32px 0 rgba(0,0,0,0.3); }
+          .tex-neu .card { background: var(--bg-base); border: none; box-shadow: 6px 6px 14px rgba(0,0,0,0.6), -4px -4px 10px rgba(255,255,255,0.03); }
+          .tex-glow .card { background: var(--bg-surface); border: 1px solid var(--primary); box-shadow: 0 0 15px var(--primary-glow), inset 0 0 10px rgba(0,0,0,0.5); }
+          .tex-holo .card { background: linear-gradient(135deg, rgba(255,255,255,0.02) 0%, rgba(200,200,255,0.04) 50%, rgba(255,200,255,0.02) 100%); border: 1px solid rgba(255,255,255,0.08); box-shadow: 0 4px 15px rgba(0,0,0,0.4); }
+          .tex-velvet .card { background: radial-gradient(circle at top left, var(--bg-surface) 0%, var(--bg-base) 100%); border: 1px solid rgba(255,255,255,0.03); }
+          .tex-outline .card { background: transparent; border: 1px solid var(--border); box-shadow: none; }
+          .tex-metallic .card { background: linear-gradient(145deg, #2a2a2a 0%, #17171a 100%); border: 1px solid #444; border-top-color: #666; }
+          .tex-paper-smooth .card { background: #fdfdfd; border: 1px solid #dcdcdc; color: #111; } .tex-paper-smooth .card-title { color: #222; } .tex-paper-smooth .card-author { color: #555; }
+          .tex-acrylic .card { background: rgba(20,20,20,0.7); border: 1px solid rgba(255,255,255,0.15); border-top: 1px solid rgba(255,255,255,0.3); backdrop-filter: blur(25px); }
+          .tex-matte .card { background: #1a1a1a; border: none; box-shadow: none; }
+          .tex-gradient .card { background: linear-gradient(180deg, var(--bg-elevated) 0%, var(--bg-base) 100%); border: 1px solid var(--border); }
+          .tex-grain .card { background: var(--bg-surface); border: 1px solid var(--border); position: relative; } .tex-grain .card::before { content:''; position:absolute; inset:0; background: url('data:image/svg+xml,%3Csvg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"%3E%3Cfilter id="noiseFilter"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="3" stitchTiles="stitch"/%3E%3C/filter%3E%3Crect width="100%25" height="100%25" filter="url(%23noiseFilter)" opacity="0.06"/%3E%3C/svg%3E'); pointer-events:none; }
+          .tex-frosted .card { background: rgba(255,255,255,0.02); backdrop-filter: saturate(180%) blur(10px); border: 1px solid rgba(255,255,255,0.06); }
+          .tex-shadow .card { background: var(--bg-surface); border: none; box-shadow: 0 15px 35px rgba(0,0,0,0.9); }
+          .tex-neon-border .card { background: var(--bg-base); border: 2px solid var(--primary); box-shadow: 0 0 12px var(--primary-glow), inset 0 0 12px var(--primary-glow); }
+          .tex-pastel .card { background: #fff9e6; border: 1px solid #f2e6d9; color: #5c4d3c; } .tex-pastel .card-title { color: #3e3222; }
+          .tex-dark-matter .card { background: #000; border: 1px solid #111; box-shadow: inset 0 0 30px rgba(0,0,0,1); }
+          .tex-ink .card { background: #0c0c0c; border-left: 4px solid var(--primary); border-radius: 0 12px 12px 0; }
+          .tex-grid-line .card { background: var(--bg-surface) linear-gradient(var(--primary-glow) 1px, transparent 1px), linear-gradient(90deg, var(--primary-glow) 1px, transparent 1px); background-size: 20px 20px; border: 1px solid var(--border); }
+  
+          /* === ANIMAÇÕES (20 EFEITOS) === */
+          .anim-hover .card:hover { transform: translateY(-6px); box-shadow: 0 8px 20px var(--primary-glow); z-index: 10; border-color: var(--primary); }
+          .anim-pulse .card:hover { animation: pGlow 1s infinite alternate; z-index: 10; border-color: var(--primary); } @keyframes pGlow { from { box-shadow: 0 0 5px var(--primary-glow); } to { box-shadow: 0 0 20px var(--primary); } }
+          .anim-shake .card:hover { animation: shake 0.3s infinite; border-color: var(--warning); z-index: 10; } @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-3px) rotate(-2deg); } 75% { transform: translateX(3px) rotate(2deg); } }
+          .anim-zoom .card:hover { z-index: 10; border-color: var(--primary); } .anim-zoom .card:hover img { transform: scale(1.15); }
+          .anim-tilt .card:hover { transform: perspective(400px) rotateX(6deg) rotateY(-6deg) translateY(-5px); box-shadow: -8px 12px 25px rgba(0,0,0,0.6); border-color: var(--primary); z-index: 10; }
+          .anim-bounce .card:hover { animation: cBounce 0.5s ease; border-color: var(--success); z-index: 10; } @keyframes cBounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+          .anim-float .card { transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); } .anim-float .card:hover { transform: translateY(-12px); box-shadow: 0 22px 35px rgba(0,0,0,0.8); border-color: var(--primary); z-index: 10; }
+          .anim-glitch .card:hover { animation: glitch 0.2s linear infinite; z-index: 10; border-color: var(--primary); } @keyframes glitch { 0% { transform: translate(0); } 20% { transform: translate(-2px, 2px); } 40% { transform: translate(-2px, -2px); } 60% { transform: translate(2px, 2px); } 80% { transform: translate(2px, -2px); } 100% { transform: translate(0); } }
+          .anim-glow .card:hover { box-shadow: 0 0 30px var(--primary); border-color: var(--primary); z-index: 10; } .anim-glow .card:hover img { filter: brightness(1.2); }
+          .anim-none .card:hover { transform: none; box-shadow: none; border-color: transparent; }
+          .anim-spin .card { transition: 0.4s; } .anim-spin .card:hover { transform: rotate(5deg) scale(1.05); z-index: 10; border-color: var(--primary); }
+          .anim-jelly .card:hover { animation: jelly 0.6s ease; z-index: 10; border-color: var(--primary); } @keyframes jelly { 0%, 100% { transform: scale(1, 1); } 25% { transform: scale(0.9, 1.1); } 50% { transform: scale(1.1, 0.9); } 75% { transform: scale(0.95, 1.05); } }
+          .anim-swing .card { transform-origin: top center; } .anim-swing .card:hover { animation: swing 0.8s ease; z-index: 10; border-color: var(--primary); } @keyframes swing { 20% { transform: rotate(15deg); } 40% { transform: rotate(-10deg); } 60% { transform: rotate(5deg); } 80% { transform: rotate(-5deg); } 100% { transform: rotate(0deg); } }
+          .anim-fade-up .card { opacity: 0.85; } .anim-fade-up .card:hover { opacity: 1; transform: translateY(-8px); z-index: 10; border-color: var(--primary); }
+          .anim-blur-in .card { filter: blur(1.5px); } .anim-blur-in .card:hover { filter: blur(0); transform: scale(1.04); z-index: 10; border-color: var(--primary); }
+          .anim-squeeze .card:hover { transform: scaleX(0.92) scaleY(1.08); z-index: 10; border-color: var(--primary); }
+          .anim-flip .card { transition: 0.5s; perspective: 1000px; } .anim-flip .card:hover { transform: rotateY(15deg); z-index: 10; border-color: var(--primary); }
+          .anim-wobble .card:hover { animation: wobble 1s ease-in-out infinite; z-index: 10; border-color: var(--primary); } @keyframes wobble { 0%, 100% { transform: translateX(0%); } 15% { transform: translateX(-5%) rotate(-5deg); } 30% { transform: translateX(4%) rotate(3deg); } 45% { transform: translateX(-3%) rotate(-3deg); } 60% { transform: translateX(2%) rotate(2deg); } }
+          .anim-heartbeat .card:hover { animation: heartbeat 1.5s ease-in-out infinite both; z-index: 10; border-color: var(--primary); } @keyframes heartbeat { from { transform: scale(1); transform-origin: center center; animation-timing-function: ease-out; } 10% { transform: scale(0.91); animation-timing-function: ease-in; } 17% { transform: scale(0.98); animation-timing-function: ease-out; } 33% { transform: scale(0.87); animation-timing-function: ease-in; } 45% { transform: scale(1); animation-timing-function: ease-out; } }
+          .anim-slide-right .card:hover { transform: translateX(10px); z-index: 10; border-left: 4px solid var(--primary); }
+  
+          .grid.ia-hd img { filter: contrast(1.2) saturate(1.25) brightness(1.05); }
+          body.privacy-blur .card-img-wrapper img { filter: blur(15px); transition: 0.3s; } 
+          body.privacy-blur .card-img-wrapper:hover img { filter: blur(0); }
+  
+          /* === ESTRUTURA DOS MODAIS E JANELA DA OBRA === */
+          .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); z-index: 2000; justify-content: center; align-items: flex-end; padding: 0; }
+          @media (min-width: 768px) { .modal { align-items: center; padding: 20px; } }
+          
+          .m-cont { background: var(--bg-base); width: 100%; max-width: 550px; height: 92vh; border-radius: 24px 24px 0 0; overflow-y: auto; overflow-x: hidden; position: relative; box-shadow: 0 -10px 40px rgba(0,0,0,0.8); display: flex; flex-direction: column; animation: slideUpModal 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275); transition: background 0.3s, color 0.3s, border 0.3s, box-shadow 0.3s; border: 1px solid var(--border); }
+          @media (min-width: 768px) { .m-cont { height: 90vh; border-radius: 20px; } }
+          @keyframes slideUpModal { from { transform: translateY(100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+          
+          .m-close-btn { position: absolute; top: 15px; right: 15px; z-index: 20; background: var(--bg-elevated); color: var(--text-main); border: 1px solid var(--border); width: 36px; height: 36px; border-radius: 50%; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.3s; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+          .m-close-btn:hover { background: var(--danger); color: #fff; border-color: var(--danger); transform: rotate(90deg); }
+          
+          .m-body { padding: 30px 20px 40px 20px; display: flex; flex-direction: column; gap: 20px; position: relative; z-index: 2; width: 100%; } 
+          .m-header { display: flex; gap: 20px; align-items: flex-start; position: relative; z-index: 2; transition: 0.3s; width: 100%; } 
+          .m-cover-wrapper { width: 130px; aspect-ratio: 2/3; border-radius: 10px; flex-shrink: 0; overflow: hidden; position: relative; box-shadow: 0 8px 25px rgba(0,0,0,0.6); border: 1px solid var(--border); } 
+          .m-cover { width: 100%; height: 100%; object-fit: cover; } 
+          .m-title-block { flex: 1; display: flex; flex-direction: column; gap: 8px; } 
+          
+          .m-info-list { display: flex; flex-direction: column; gap: 10px; background: var(--bg-surface); padding: 15px; border-radius: 12px; border: 1px solid var(--border); width: 100%; box-shadow: 0 4px 10px rgba(0,0,0,0.2); } .m-info-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; border-bottom: 1px solid rgba(255,255,255,0.04); padding-bottom: 8px; } .m-info-row:last-child { border-bottom: none; padding-bottom: 0; } .m-info-label { color: var(--text-muted); font-weight: bold; } .m-info-value { color: var(--text-main); font-weight: 800; display: flex; align-items: center; text-align: right; } .m-section-title { font-size: 14px; font-weight: 900; color: var(--primary); text-transform: uppercase; border-left: 4px solid var(--primary); padding-left: 10px; margin-bottom: 8px; letter-spacing: 0.5px; } .m-text-box { background: var(--bg-surface); padding: 18px; border-radius: 12px; border: 1px solid var(--border); font-size: 13px; line-height: 1.7; color: var(--text-main); width: 100%; box-sizing: border-box; box-shadow: inset 0 2px 10px rgba(0,0,0,0.2); }
+          .m-tags-wrap { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; } .m-tag { background: var(--bg-elevated); color: var(--text-main); padding: 6px 14px; border-radius: 20px; font-size: 10px; font-weight: 900; text-transform: uppercase; border: 1px solid var(--border); box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+          .m-action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; } .m-btn { padding: 16px; border-radius: 12px; font-size: 12px; font-weight: 900; text-align: center; cursor: pointer; border: none; display: flex; align-items: center; justify-content: center; gap: 8px; transition: 0.3s; text-transform: uppercase; letter-spacing: 0.5px; } .m-btn-primary { background: var(--primary-grad); color: #fff; grid-column: span 2; box-shadow: 0 5px 15px var(--primary-glow); } .m-btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 20px var(--primary-glow); } .m-btn-secondary { background: var(--bg-elevated); color: var(--text-main); border: 1px solid var(--border); box-shadow: 0 4px 10px rgba(0,0,0,0.2); } .m-btn-secondary:hover { border-color: var(--primary); background: var(--primary-glow); color: #fff; }
+          .m-similar-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 12px; margin-top: 10px; } .m-similar-card { cursor: pointer; transition: 0.3s; position: relative; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); } .m-similar-card:hover { transform: translateY(-4px); border-color: var(--primary); box-shadow: 0 5px 15px var(--primary-glow); } .m-similar-img { width: 100%; aspect-ratio: 2/3; object-fit: cover; display: block; } .m-similar-title { font-size: 11px; font-weight: 800; color: var(--text-main); margin-top: 0; padding: 6px; background: var(--bg-surface); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.3; text-align: center; }
+  
+          /* === OS 25 LAYOUTS DA JANELA DE OBRA (REFEITOS E 100% FUNCIONAIS) === */
+          .v-classic .m-header { flex-direction: row !important; }
+          .v-focus .m-header { flex-direction: column !important; align-items: center !important; text-align: center !important; } .v-focus .m-cover-wrapper { width: 180px !important; } .v-focus .m-title-block { align-items: center; }
+          .v-sidebar .m-body { display: grid !important; grid-template-columns: 140px 1fr !important; gap: 20px !important; align-items: start; } .v-sidebar .m-header { flex-direction: column !important; grid-column: 1 / 2 !important; } .v-sidebar .m-cover-wrapper { width: 100% !important; } .v-sidebar .m-info-list, .v-sidebar .m-tags-wrap, .v-sidebar .m-action-grid, .v-sidebar #m-syn-container, .v-sidebar #m-log-container, .v-sidebar #m-rev-container, .v-sidebar #m-similar-container { grid-column: 2 / 3 !important; width: 100%; } .v-sidebar .m-title-block { display: none; }
+          .v-banner .m-header { padding: 60px 20px 30px 20px !important; background-size: cover !important; background-position: center !important; border-radius: 16px !important; position: relative; overflow: hidden; margin-top: -15px; box-shadow: 0 10px 20px rgba(0,0,0,0.5); } .v-banner .m-header::before { content:''; position:absolute; inset:0; background: linear-gradient(to top, var(--bg-base) 5%, rgba(0,0,0,0.5)); z-index: 1; } .v-banner .m-cover-wrapper { display: none !important; } .v-banner .m-title-block { z-index: 2; position: relative; text-align: center; } .v-banner #m-tit, .v-banner #m-aut { color: #fff !important; text-shadow: 0 4px 10px rgba(0,0,0,0.9); }
+          .v-glass { background: rgba(15, 15, 15, 0.4) !important; backdrop-filter: blur(30px) saturate(180%) !important; border: 1px solid rgba(255,255,255,0.1) !important; box-shadow: inset 0 0 40px rgba(255,255,255,0.02), 0 10px 40px rgba(0,0,0,0.5) !important; } .v-glass .m-info-list, .v-glass .m-text-box, .v-glass .m-btn-secondary { background: rgba(255,255,255,0.05) !important; backdrop-filter: blur(15px) !important; border: 1px solid rgba(255,255,255,0.1) !important; color: #fff !important; box-shadow: 0 8px 20px rgba(0,0,0,0.2) !important; } .v-glass .m-close-btn { background: rgba(255,255,255,0.1) !important; border-color: rgba(255,255,255,0.2) !important; color: #fff !important; }
+          .v-minimal { background: var(--bg-base) !important; border-color: transparent !important; box-shadow: none !important; } .v-minimal .m-info-list, .v-minimal .m-text-box, .v-minimal .m-btn-secondary { background: transparent !important; border-radius: 0 !important; box-shadow: none !important; border: 1px solid var(--border) !important; }
+          .v-novel { background: #fdf6e3 !important; color: #3e3222 !important; font-family: 'Merriweather', serif !important; box-shadow: inset 0 0 80px rgba(139,69,19,0.15) !important; border: 1px solid #d2b48c !important; } .v-novel .m-text-box, .v-novel .m-info-list, .v-novel .m-btn-secondary { background: #fdf6e3 !important; border: 1px solid #d2b48c !important; color: #3e3222 !important; box-shadow: 4px 4px 10px rgba(0,0,0,0.05); } .v-novel #m-tit, .v-novel .m-info-value, .v-novel .m-close-btn { color: #1a1a1a !important; font-weight: 900; } .v-novel .m-section-title { color: #8b4513 !important; border-color: #8b4513 !important; font-family: 'Playfair Display', serif; font-size: 18px; } .v-novel .m-close-btn { background: #d2b48c !important; border: none !important; }
+          .v-dark { background: #000 !important; border: 1px solid #1a1a1a !important; } .v-dark .m-info-list, .v-dark .m-text-box { background: #050505 !important; border: 1px solid #111 !important; box-shadow: inset 0 0 10px #000 !important; }
+          .v-terminal { background: #020a02 !important; font-family: 'Fira Code', monospace !important; color: #00ff00 !important; border: 1px solid #00ff00 !important; } .v-terminal .m-info-list, .v-terminal .m-text-box, .v-terminal .m-btn-secondary { background: transparent !important; border: 1px dashed #00ff00 !important; color: #00ff00 !important; box-shadow: none !important; } .v-terminal #m-tit, .v-terminal .m-info-value, .v-terminal .m-section-title, .v-terminal .m-close-btn { color: #00ff00 !important; } .v-terminal .m-cover-wrapper { filter: grayscale(100%) sepia(100%) hue-rotate(70deg) contrast(150%); border-color: #00ff00 !important; box-shadow: 0 0 15px rgba(0,255,0,0.2) !important; }
+          .v-immersive { background: linear-gradient(rgba(0,0,0,0.85), rgba(0,0,0,0.98)), var(--bg-img, #121212) !important; background-size: cover !important; background-position: center !important; } .v-immersive .m-info-list, .v-immersive .m-text-box, .v-immersive .m-btn-secondary { background: rgba(255,255,255,0.06) !important; backdrop-filter: blur(15px) !important; border: 1px solid rgba(255,255,255,0.15) !important; }
+          .v-card { padding: 20px !important; background: transparent !important; border: none !important; box-shadow: none !important; } .v-card .m-body { background: var(--bg-surface); border-radius: 28px; box-shadow: 0 20px 50px rgba(0,0,0,0.9); border: 1px solid var(--border); padding: 30px; } .v-card .m-close-btn { top: 0; right: 0; }
+          .v-split { flex-direction: row !important; max-width: 900px !important; } .v-split .m-body { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; } .v-split .m-header { grid-column: 1/2; flex-direction: column; align-items: center; text-align: center; } .v-split .m-cover-wrapper { width: 220px; }
+          .v-hologram { background: rgba(0, 15, 25, 0.7) !important; border: 1px solid #00ffff !important; box-shadow: inset 0 0 30px rgba(0,255,255,0.15), 0 0 20px rgba(0,255,255,0.2) !important; } .v-hologram * { color: #e0ffff !important; } .v-hologram .m-section-title { color: #00ffff !important; border-color: #00ffff !important; } .v-hologram .m-cover-wrapper { filter: hue-rotate(180deg) opacity(0.85); border-color: #00ffff !important; box-shadow: 0 0 20px rgba(0,255,255,0.3) !important; }
+          .v-neumorphic { background: var(--bg-base) !important; border: none !important; } .v-neumorphic .m-info-list, .v-neumorphic .m-text-box, .v-neumorphic .m-btn-secondary { background: var(--bg-base) !important; border: none !important; box-shadow: 7px 7px 15px rgba(0,0,0,0.7), -4px -4px 10px rgba(255,255,255,0.04) !important; }
+          .v-brutalist { background: #fff !important; color: #000 !important; border-radius: 0 !important; border: 5px solid #000 !important; box-shadow: -12px 12px 0 var(--primary) !important; } .v-brutalist * { border-radius: 0 !important; font-family: 'Fira Code', monospace !important; } .v-brutalist .m-text-box, .v-brutalist .m-info-list { background: #fff !important; border: 3px solid #000 !important; color: #000 !important; box-shadow: -4px 4px 0 #000 !important; } .v-brutalist #m-tit, .v-brutalist .m-info-value, .v-brutalist .m-close-btn { color: #000 !important; }
+          .v-cyberpunk { background: #0c0c14 !important; border: 2px solid #ff00ff !important; box-shadow: 0 0 20px #ff00ff, inset 0 0 15px #00ffff !important; border-radius: 0 !important; } .v-cyberpunk .m-section-title { color: #00ffff !important; border-color: #ff00ff !important; text-shadow: 0 0 5px #00ffff !important; } .v-cyberpunk .m-text-box, .v-cyberpunk .m-info-list { background: #12121e !important; border: 1px solid #00ffff !important; color: #fff !important; box-shadow: inset 0 0 10px rgba(0,255,255,0.1) !important; }
+          .v-retro { background: #c0c0c0 !important; border: 4px solid #fff !important; border-bottom-color: #808080 !important; border-right-color: #808080 !important; border-radius: 0 !important; color: #000 !important; } .v-retro .m-text-box, .v-retro .m-info-list { background: #fff !important; border: 3px solid #808080 !important; border-bottom-color: #fff !important; border-right-color: #fff !important; color: #000 !important; font-family: 'Fira Code', monospace !important; box-shadow: none !important; } .v-retro #m-tit, .v-retro .m-info-label { color: #000 !important; } .v-retro .m-close-btn { background: #c0c0c0 !important; border: 2px solid #fff !important; border-bottom-color: #808080 !important; border-right-color: #808080 !important; color: #000 !important; border-radius: 0 !important; }
+          .v-notebook { background: #fff linear-gradient(transparent 95%, #add8e6 95%) !important; background-size: 100% 32px !important; color: #333 !important; font-family: 'Caveat', cursive !important; font-size: 18px !important; border-left: 4px solid #ff4d4d !important; border-radius: 0 !important; } .v-notebook .m-text-box, .v-notebook .m-info-list { background: transparent !important; border: none !important; box-shadow: none !important; color: #000080 !important; line-height: 32px !important; padding: 0 !important; font-size: 18px !important; } .v-notebook #m-tit, .v-notebook .m-close-btn, .v-notebook .m-info-value { color: #111 !important; }
+          .v-polaroid { background: #fff !important; padding: 35px 20px 20px 20px !important; border-radius: 8px !important; box-shadow: 0 15px 40px rgba(0,0,0,0.6) !important; } .v-polaroid .m-cover-wrapper { width: 100% !important; border-radius: 0 !important; border: 1px solid #eee !important; box-shadow: none !important; } .v-polaroid .m-header { flex-direction: column !important; align-items: center !important; } .v-polaroid #m-tit { font-family: 'Pacifico', cursive !important; color: #111 !important; text-align: center; margin-top: 15px; font-size: 26px; } .v-polaroid .m-text-box, .v-polaroid .m-info-list { background: #f8f8f8 !important; border: 1px solid #e0e0e0 !important; color: #333 !important; box-shadow: none !important; } .v-polaroid .m-close-btn { background: #eee !important; color: #111 !important; }
+          .v-floating-cover .m-cover-wrapper { position: absolute; top: -60px; left: 50%; transform: translateX(-50%); width: 150px; box-shadow: 0 20px 40px rgba(0,0,0,0.9); z-index: 10; border-radius: 12px; } .v-floating-cover .m-header { margin-top: 160px; justify-content: center; text-align: center; } .v-floating-cover .m-title-block { align-items: center; }
+          .v-gradient { background: linear-gradient(135deg, var(--bg-base), var(--primary-glow)) !important; border: 1px solid var(--primary) !important; } .v-gradient .m-text-box, .v-gradient .m-info-list { background: rgba(0,0,0,0.5) !important; border: 1px solid rgba(255,255,255,0.05) !important; box-shadow: none !important; }
+          .v-monochrome { filter: grayscale(100%) !important; background: #111 !important; border: 1px solid #333 !important; } .v-monochrome .m-cover-wrapper { filter: contrast(130%); }
+          .v-comic { background: #fff !important; border: 6px solid #000 !important; border-radius: 0 !important; box-shadow: 10px 10px 0 #000 !important; } .v-comic * { font-family: 'Comic Sans MS', 'Quicksand', sans-serif !important; color: #000 !important; font-weight: 900 !important; } .v-comic .m-text-box, .v-comic .m-info-list { background: #ffeb3b !important; border: 4px solid #000 !important; border-radius: 0 !important; box-shadow: 6px 6px 0 #000 !important; } .v-comic .m-cover-wrapper { border: 4px solid #000 !important; border-radius: 0 !important; box-shadow: 6px 6px 0 #000 !important; } .v-comic .m-close-btn { background: #ff1744 !important; border: 4px solid #000 !important; color: #fff !important; border-radius: 0 !important; box-shadow: 4px 4px 0 #000 !important; }
+          .v-cinema { background: #000 !important; border-top: 60px solid #0a0a0a !important; border-bottom: 60px solid #0a0a0a !important; border-radius: 0 !important; } .v-cinema .m-cover-wrapper { aspect-ratio: 16/9 !important; width: 100% !important; border-radius: 0 !important; } .v-cinema .m-header { flex-direction: column !important; }
+          .v-outline { background: var(--bg-base) !important; border: 2px dashed var(--border) !important; border-radius: 0 !important; } .v-outline .m-text-box, .v-outline .m-info-list { background: transparent !important; border: 1px dashed var(--border) !important; border-radius: 0 !important; box-shadow: none !important; } .v-outline .m-cover-wrapper { border: 1px dashed var(--border) !important; border-radius: 0 !important; box-shadow: none !important; }
+  
+          /* === PAINEL DE CONFIGURAÇÕES (GRID PROFISSIONAL) === */
+          .config-grid { display: grid; grid-template-columns: 1fr; gap: 15px; margin-bottom: 20px; }
+          .config-section { background: var(--bg-surface); padding: 18px; border-radius: 14px; border: 1px solid var(--border); display: flex; flex-direction: column; gap: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+          .config-section h4 { font-size: 12px; font-weight: 900; color: var(--primary); text-transform: uppercase; border-bottom: 2px solid var(--border); padding-bottom: 8px; margin-bottom: 5px; letter-spacing: 0.5px; }
+  
+          /* PERFIL E EXTRAS BASE */
+          .folder-card-big { position: relative; border-radius: 15px; padding: 25px 15px; text-align: center; cursor: pointer; overflow: hidden; transition: 0.3s; display: flex; flex-direction: column; justify-content: center; min-height: 140px; background: var(--bg-surface); border: 1px solid var(--border); } .folder-bg-image { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.25; z-index: 1; } .folder-gradient { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; } .folder-name { font-weight: 900; font-size: 16px; color: #fff; z-index: 2; position: relative; text-transform: uppercase; }
+          .theme-selector { background: var(--bg-surface); padding: 15px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 20px; } .theme-circles { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: none; } .theme-circle { width: 35px; height: 35px; min-width: 35px; border-radius: 50%; cursor: pointer; display: inline-block; border: 2px solid transparent; transition: 0.2s; box-shadow: 0 4px 10px rgba(0,0,0,0.5); } .theme-circle.active { border-color: #fff; transform: scale(1.15); }
+          .profile-header { background: var(--bg-surface); padding: 20px; border-radius: 15px; border: 1px solid var(--border); display: flex; align-items: center; gap: 15px; margin-bottom: 15px; position: relative; } 
+          .profile-avatar-wrap { position: relative; width: 75px; height: 75px; flex-shrink: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+          .profile-avatar { width: 100%; height: 100%; border-radius: 50%; background: var(--bg-elevated); display: flex; justify-content: center; align-items: center; font-size: 30px; z-index: 2; border: 2px solid var(--primary); cursor: pointer; overflow: hidden; background-size: cover; background-position: center; position: relative; } 
+          .profile-info { z-index: 2; flex: 1; display: flex; flex-direction: column; justify-content: center; } 
+          .xp-bar-container { background: var(--bg-elevated); height: 6px; border-radius: 3px; overflow: hidden; margin-top: 8px; width: 100%; } .xp-bar-fill { background: var(--primary-grad); height: 100%; width: 0%; transition: width 0.5s; }
+          .panel-block { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-top: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); } 
+          .stat-card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 12px; padding: 15px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; } .stat-info h4 { font-size: 11px; color: var(--text-muted); text-transform: uppercase; margin-bottom: 4px; } .stat-info p { font-size: 18px; font-weight: 900; color: var(--text-main); } .stat-icon { font-size: 24px; } .stat-row { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 13px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+          .pulse-badge { font-size: 10px; font-weight: 900; padding: 4px 8px; border-radius: 10px; margin-left: 8px; color: #000; letter-spacing: 0.5px; text-transform: uppercase; } .pulse-green { background: var(--success); } .pulse-yellow { background: var(--warning); } .pulse-red { background: var(--danger); color: #fff; } .pulse-gray { background: var(--bg-elevated); color: var(--text-muted); border: 1px solid var(--border); }
+          .log-item { display: flex; gap: 10px; margin-bottom: 10px; font-size: 12px; align-items: flex-start; } .log-dot { width: 10px; height: 10px; background: var(--primary); border-radius: 50%; margin-top: 4px; flex-shrink: 0; box-shadow: 0 0 5px var(--primary-glow); } .log-date { color: var(--text-muted); width: 70px; flex-shrink: 0; } .log-text { color: var(--text-main); flex: 1; font-weight: bold; }
+          .stat-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 15px; } .stat-card-mini { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 12px; padding: 15px; text-align: center; box-shadow: 0 4px 8px rgba(0,0,0,0.1); } .stat-card-mini h4 { font-size: 10px; color: var(--text-muted); text-transform: uppercase; margin-bottom: 5px; font-weight: 900; } .stat-card-mini p { font-size: 18px; font-weight: 900; color: var(--primary); }
+          .store-item { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 12px; padding: 15px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; } .store-item-info h4 { color: var(--text-main); font-size: 14px; font-weight: 900; margin-bottom: 3px; } .store-item-info p { color: var(--text-muted); font-size: 11px; }
+          .danger-btn { background: var(--bg-surface); border: 1px solid var(--danger); color: var(--danger); width: 100%; height: 48px; border-radius: 10px; font-weight: 900; cursor: pointer; display: flex; justify-content: center; align-items: center; margin-bottom: 15px; transition: 0.3s; text-transform: uppercase; } .danger-btn:hover { background: var(--danger); color: #fff; }
+      </style>
+  </head>
+  <body>
+  
+  <div class="app-container">
+      <nav class="bottom-nav">
+          <a href="#" class="tab active" id="tab-inicio" onclick="switchView('inicio')"><span class="tab-icon">➕</span>Adicionar</a>
+          <a href="#" class="tab" id="tab-biblioteca" onclick="switchView('biblioteca')"><span class="tab-icon">📚</span>Biblioteca</a>
+          <a href="#" class="tab tab-fab" id="tab-historico" onclick="switchView('historico')"><span style="font-size: 22px;">⏳</span></a>
+          <a href="#" class="tab" id="tab-pastas" onclick="switchView('pastas')"><span class="tab-icon">📁</span>Pastas</a>
+          <a href="#" class="tab" id="tab-perfil" onclick="switchView('perfil')"><span class="tab-icon">⚙️</span>Painel</a>
+      </nav>
+      <main>
+          <div id="view-inicio" class="view active">
+              <h2 style="margin-bottom: 15px; font-weight: 900; letter-spacing: -0.5px;">Adicionar Nova Obra</h2>
+              
+              <div class="auto-import-box">
+                  <p><span class="icon-robot">⚙️</span> Automação de Link</p>
+                  <div style="display: flex; gap: 10px;">
+                      <input type="text" id="inp-auto-link" placeholder="Cole a URL (A detecta Fanfic ou Livro automaticamente)" style="flex: 1; background: var(--bg-base); height: 44px;">
+                      <button class="btn-primary" id="btn-auto-import" onclick="autoImportLink()" style="width: auto; padding: 0 15px; font-size: 12px; height: 44px; border-radius: 8px;">Extrair Dados</button>
+                  </div>
+              </div>
+  
+              <form id="ficForm" onsubmit="saveFic(event)">
+                  <input type="hidden" id="edit-id">
+                  
+                  <h4 style="color: var(--primary); font-size: 12px; text-transform: uppercase; margin-bottom: 10px; border-bottom: 1px solid var(--border); padding-bottom: 5px;">Dados Principais</h4>
+                  <div class="input-row"><div class="input-group"><label>Título *</label><input type="text" id="inp-tit" required></div><div class="input-group"><label>Autor</label><input type="text" id="inp-aut"></div></div>
+                  <div class="input-group full"><label>Tipo de Obra</label><select id="inp-tipo"><option value="Fanfic">Fanfic</option><option value="BL / Yaoi">BL / Yaoi</option><option value="Original">Obra Original</option><option value="Mangá / Manhwa">Mangá / Manhwa</option><option value="Livro Publicado">Livro Publicado</option></select></div>
+                  <div class="input-row"><div class="input-group"><label>Status</label><select id="inp-sta"><option value="Para Ler">Para Ler</option><option value="Lendo">Lendo</option><option value="Esperando Atualizações">Esperando Atualizações</option><option value="Concluído">Concluído</option><option value="Pausado">Pausado</option><option value="Dropado">Abandonado</option></select></div><div class="input-group"><label>Capítulos Lidos</label><input type="text" id="inp-cap"></div></div>
+                  <div class="input-row"><div class="input-group"><label>Nota (0-5)</label><input type="number" id="inp-rat" step="0.1" max="5"></div><div class="input-group"><label>Favorito?</label><select id="inp-fav"><option value="0">Não</option><option value="1">Sim ⭐</option></select></div></div>
+                  
+                  <h4 style="color: var(--primary); font-size: 12px; text-transform: uppercase; margin-top: 20px; margin-bottom: 10px; border-bottom: 1px solid var(--border); padding-bottom: 5px;">Detalhes do Universo</h4>
+                  <div class="input-row">
+                      <div class="input-group"><label>Fandom / Universo</label><input type="text" id="inp-fandom" placeholder="Ex: Harry Potter, Marvel..."></div>
+                      <div class="input-group"><label>Casal Principal (Shipp)</label><input type="text" id="inp-shipp" placeholder="Ex: Drarry..."></div>
+                  </div>
+                  <div class="input-row">
+                      <div class="input-group"><label>Prioridade (1 a 10)</label><input type="number" id="inp-prio" min="1" max="10" placeholder="Prioridade de Leitura"></div>
+                      <div class="input-group"><label>Idioma Original</label><select id="inp-lang"><option value="Português">Português</option><option value="Inglês">Inglês</option><option value="Espanhol">Espanhol</option><option value="Coreano">Coreano</option><option value="Japonês">Japonês</option><option value="Outro">Outro</option></select></div>
+                  </div>
+                  <div class="input-group full"><label>Tropos Literários (Separados por vírgula)</label><input type="text" id="inp-tropes" placeholder="Ex: Enemies to Lovers, Slow Burn, Fake Dating..."></div>
+                  
+                  <h4 style="color: var(--primary); font-size: 12px; text-transform: uppercase; margin-top: 20px; margin-bottom: 10px; border-bottom: 1px solid var(--border); padding-bottom: 5px;">Métricas e Arquivos</h4>
+                  <div class="input-row"><div class="input-group"><label>Data Início Leitura</label><input type="date" id="inp-startd"></div><div class="input-group"><label>Data Últ. Atualização</label><input type="date" id="inp-lastd"></div></div>
+                  <div class="input-row"><div class="input-group"><label>Palavras Lidas</label><input type="number" id="inp-wds"></div><div class="input-group"><label>Vezes Relidas</label><input type="number" id="inp-rer" value="0"></div></div>
+                  <div class="input-group full"><label>Pastas (Coleções)</label><input type="text" id="inp-fol" placeholder="Ex: Favoritos, Coleção de Verão"></div>
+                  <div class="input-group full"><label>Link da Obra (URL)</label><input type="text" id="inp-lnk" placeholder="https://..."></div>
+                  
+                  <div class="input-group full" style="background: var(--bg-elevated); padding: 15px; border-radius: 10px; border: 1px dashed var(--primary);">
+                      <label style="color: var(--primary);">Cor do Arco-íris (Override Manual)</label>
+                      <p style="font-size: 11px; color: var(--text-muted); margin-bottom: 8px;">Se a capa vier de um link externo que bloqueia o sistema de cores, defina a cor predominante aqui para organizar perfeitamente.</p>
+                      <input type="color" id="inp-cor-manual" value="#000000" style="height: 50px; padding: 2px; cursor: pointer;">
+                  </div>
+                  <div class="input-group full"><label>Capa (Arquivo de Imagem)</label><input type="file" id="inp-cov" accept="image/*" style="padding: 10px;"><img id="cov-preview" src="" style="display:none; width: 100px; border-radius: 10px; margin-top: 10px; border: 1px solid var(--border); box-shadow: 0 4px 10px rgba(0,0,0,0.3);"></div>
+                  <div class="input-group full"><label>Tags de Gênero</label><div class="chips-container" id="c-tag"></div><input type="text" id="inp-tag" placeholder="Escreva ou clique nas tags acima..."></div>
+                  <div class="input-group full"><label style="color: var(--danger);">Avisos / Gatilhos</label><div class="chips-container" id="c-war"></div><input type="text" id="inp-war" placeholder="Escreva ou clique nos alertas..."></div>
+                  <div class="input-group full"><label>Sinopse ou Resumo</label><textarea id="inp-syn"></textarea></div>
+                  <div class="input-group full"><label>Sua Resenha Crítica</label><textarea id="inp-rev"></textarea></div>
+                  <div class="input-group full"><label>Música Tema (Trilha Sonora)</label><input type="text" id="inp-music" placeholder="Link do Spotify, YouTube, etc."></div>
+                  <button type="submit" class="btn-primary" id="btn-save" style="margin-top: 15px; height: 50px;">💾 Salvar Obra no Nymos</button>
+              </form>
+          </div>
+  
+          <div id="view-biblioteca" class="view">
+              <div class="kotatsu-top-bar"><div class="search-container"><span>🔍</span><input type="text" id="f-busca" placeholder="Buscar no acervo..." oninput="renderGrids()"></div><button class="btn-s" onclick="document.getElementById('modal-config').style.display='flex'" style="height:46px; width:46px; padding:0; font-size:18px;">⚙️</button><button class="btn-s" onclick="toggleAdvFilters()" style="height:46px; width:46px; padding:0; font-size:18px;">🔎</button></div>
+              <div class="status-tabs">
+                  <div class="status-tab active" onclick="setStatusTab('all', this)">Acervo Completo</div>
+                  <div class="status-tab" onclick="setStatusTab('lendo', this)">Lendo</div>
+                  <div class="status-tab" onclick="setStatusTab('esperando atualizacoes', this)">Aguardando</div>
+                  <div class="status-tab" onclick="setStatusTab('concluido', this)">Concluídos</div>
+                  <div class="status-tab" onclick="setStatusTab('pausado', this)">Pausados</div>
+                  <div class="status-tab" onclick="setStatusTab('dropado', this)">Abandonados</div>
+              </div>
+              <div class="adv-filters" id="adv-filt-box">
+                  <div class="input-group full-width" style="margin-bottom: 0;">
+                      <select id="f-tipo" onchange="renderGrids()">
+                          <option value="all">Todos os Formatos</option>
+                          <option value="fanfic">Fanfic</option>
+                          <option value="bl / yaoi">BL / Yaoi</option>
+                          <option value="original">Obra Original</option>
+                          <option value="mangá / manhwa">Mangá / Manhwa</option>
+                          <option value="livro publicado">Livro Publicado</option>
+                      </select>
+                  </div>
+                  <div class="input-group">
+                      <select id="f-fav" onchange="renderGrids()">
+                          <option value="all">Padrão (Todos)</option>
+                          <option value="1">Apenas Favoritos</option>
+                      </select>
+                  </div>
+                  <div class="input-group">
+                      <select id="f-ordem" onchange="renderGrids()">
+                          <option value="rec">Mais Recentes</option>
+                          <option value="az">Alfabética (A-Z)</option>
+                          <option value="za">Alfabética (Z-A)</option>
+                          <option value="cor">Espectro Cromático (Arco-íris)</option>
+                          <option value="nota_alta">Maior Classificação</option>
+                          <option value="caps_mais">Mais Capítulos</option>
+                      </select>
+                  </div>
+                  
+                  <div class="input-group full-width" style="margin-top:10px;">
+                      <label style="color: var(--danger);">Ocultar Gatilhos</label>
+                      <div class="filter-chips-container" id="f-block-war-container"></div>
+                  </div>
+                  <button class="btn-s full-width" style="border-color:var(--primary); color:var(--primary); margin-top:5px; height: 42px;" onclick="scanForUpdates()" id="btn-radar">Sondagem: Buscar Novos Capítulos na Fonte</button>
+              </div>
+              
+              <div class="grid lay-classic tex-default anim-hover" id="grid-all"></div>
+          </div>
+  
+          <div id="view-historico" class="view">
+              <h2 style="font-weight: 900; color: var(--primary); margin-bottom: 15px; letter-spacing: -0.5px;">Registro Histórico</h2>
+              <div id="h-list" style="padding-bottom: 20px;"></div>
+          </div>
+  
+          <div id="view-pastas" class="view">
+              <h2 style="font-weight: 900; color: var(--text-main); margin-bottom: 15px; letter-spacing: -0.5px;">Coleções & Pastas</h2>
+              <div class="grid" id="grid-pastas" style="grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));"></div>
+              <div id="pasta-aberta" style="display:none; padding: 20px; border-radius: 16px; margin-bottom: 15px; position: relative; background: var(--bg-surface); border: 1px solid var(--border);">
+                  <button class="btn-s" onclick="fecharPasta()" style="margin-bottom: 15px;">⬅ Voltar às Pastas</button>
+                  <h2 id="titulo-pasta" style="color:var(--text-main); text-align: center; margin-bottom: 25px; text-transform: uppercase; font-weight: 900; letter-spacing: 1px;"></h2>
+                  <div class="grid lay-classic tex-default anim-hover" id="grid-pasta-conteudo"></div>
+              </div>
+          </div>
+  
+          <div id="view-perfil" class="view">
+              <h2 style="font-weight: 900; color: var(--primary); margin-bottom: 15px; letter-spacing: -0.5px; text-transform: uppercase;">Dashboard do Leitor</h2>
+              
+              <div class="profile-header">
+                  <div class="profile-avatar-wrap"><label for="inp-avatar" class="profile-avatar" id="prof-avatar-disp"><span id="prof-avatar-icon">👤</span></label><input type="file" id="inp-avatar" accept="image/*" style="display:none;" onchange="changeAvatar(event)"></div>
+                  <div class="profile-info">
+                      <div style="display:flex; align-items:center; gap: 8px; margin-bottom: 4px;">
+                          <h2 id="prof-name-disp" style="font-size:18px; font-weight:900; color:var(--text-main); margin:0; line-height:1;">@leitor</h2>
+                          <span id="prof-title" style="font-size:10px; background:var(--primary-grad); padding:4px 10px; border-radius:12px; font-weight:900; color:#fff; display:inline-block; margin:0; cursor:pointer;" onclick="mudarTituloCustom()">Iniciante</span>
+                      </div>
+                      <div style="display:flex; align-items:center; gap: 8px; font-size:12px; font-weight:bold; color:var(--text-muted);">
+                          <span>Nível <span id="user-level" style="color:var(--primary); font-weight:900;">1</span></span><span>•</span>
+                          <span style="color:var(--success);" id="p-streak">🔥 0 Dias de Ofensiva</span>
+                      </div>
+                      <div class="xp-bar-container"><div class="xp-bar-fill" id="user-xp-bar"></div></div>
+                  </div>
+              </div>
+  
+              <div style="display:flex; gap:10px; margin-bottom:20px;">
+                  <button class="btn-s" style="flex:1;" onclick="openProfileEdit()">✏️ Nome</button>
+                  <button class="btn-s" style="flex:1;" onclick="configurarPIN()">🔒 Segurança</button>
+                  <button class="btn-s" style="flex:1;" onclick="openUserStats()">📊 Analytics</button>
+              </div>
+  
+              <div class="config-grid">
+                  
+                  <div class="config-section">
+                      <h4>Diário & Foco Literário</h4>
+                      <div class="input-group">
+                          <label>Estado de Espírito (Humor)</label>
+                          <select id="inp-p-mood" onchange="userGoals.mood=this.value; saveAllData();">
+                              <option>📖 Focado na Leitura</option><option>😭 Em Prantos / Destruído</option>
+                              <option>🤬 Revoltado com a História</option><option>😴 Com Sono</option><option>💖 Apaixonado / Surto</option>
+                          </select>
+                      </div>
+                      <div class="input-row" style="margin-bottom:0;">
+                          <div class="input-group"><label>Gênero em Foco</label><input type="text" id="inp-p-fixo" placeholder="Ex: Sci-Fi..." onchange="userGoals.livroFixo=this.value; saveAllData();"></div>
+                          <div class="input-group"><label>Frase / Citação Marcante</label><input type="text" id="inp-p-bio" placeholder="Ex: O caos é uma escada..." onchange="userGoals.bio=this.value; saveAllData();"></div>
+                      </div>
+                      <div class="input-group">
+                          <label>Diário Secreto (Notas Particulares)</label>
+                          <textarea id="inp-p-diario" placeholder="Anotações de surtos, teorias e spoilers. Apenas você vê." style="min-height: 80px;" onchange="userGoals.diarioSecreto=this.value; saveAllData();"></textarea>
+                      </div>
+                  </div>
+  
+                  <div class="config-section">
+                      <h4>Gestão de Metas</h4>
+                      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 4px;">
+                          <span style="font-size:12px; font-weight:bold; color: var(--warning);">Meta Diária (Capítulos):</span>
+                          <div style="display:flex; gap:5px; align-items:center;">
+                              <button class="btn-s" style="height:30px; width:30px; padding:0; font-size:16px;" onclick="ajustarMetaDiaria(-1)">-</button>
+                              <span id="meta-text-num" style="font-weight:900; font-size:14px; width:30px; text-align:center;">5</span>
+                              <button class="btn-s" style="height:30px; width:30px; padding:0; font-size:16px;" onclick="ajustarMetaDiaria(1)">+</button>
+                          </div>
+                      </div>
+                      <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 5px;" id="meta-text">0/5 Lidos Hoje</div>
+                      <div class="xp-bar-container" style="margin-bottom: 15px;"><div class="xp-bar-fill" id="meta-fill" style="background: var(--warning);"></div></div>
+                      
+                      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 4px;">
+                          <span style="font-size:12px; font-weight:bold; color: var(--success);">Meta Anual (Obras):</span>
+                          <div style="display:flex; gap:5px; align-items:center;">
+                              <button class="btn-s" style="height:30px; width:30px; padding:0; font-size:16px;" onclick="ajustarMetaAnual(-5)">-</button>
+                              <span id="meta-ano-text-num" style="font-weight:900; font-size:14px; width:35px; text-align:center;">50</span>
+                              <button class="btn-s" style="height:30px; width:30px; padding:0; font-size:16px;" onclick="ajustarMetaAnual(5)">+</button>
+                          </div>
+                      </div>
+                      <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 5px;" id="meta-ano-text">0/50 Obras Finalizadas</div>
+                      <div class="xp-bar-container"><div class="xp-bar-fill" id="meta-ano-fill" style="background: var(--success);"></div></div>
+                  </div>
+  
+                  <div class="config-section">
+                      <h4>Ferramentas & Automação</h4>
+                      <button class="btn-s" style="width: 100%; border-color: var(--primary); color: var(--primary); justify-content: flex-start; padding-left: 15px;" onclick="alert('Função em Desenvolvimento: Marcador em Massa')">📝 Marcar Várias Obras como Lidas</button>
+                      <button class="btn-s" style="width: 100%; justify-content: flex-start; padding-left: 15px;" onclick="alert('Função em Desenvolvimento: Calculadora de Metas')">🧮 Calculadora de Ritmo de Leitura</button>
+                      <button class="btn-s" style="width: 100%; justify-content: flex-start; padding-left: 15px;" onclick="alert('Função em Desenvolvimento: Gerador de PDF')">📄 Exportar Relatório em PDF</button>
+                      <button class="btn-s" style="width: 100%; justify-content: flex-start; padding-left: 15px;" onclick="alert('Função em Desenvolvimento: Sync na Nuvem')">☁️ Sincronizar com Nymos Cloud</button>
+                      <button class="btn-s" style="width: 100%; justify-content: flex-start; padding-left: 15px;" onclick="alert('Função em Desenvolvimento: Auditor de Links')">🔗 Auditoria de Links Quebrados</button>
+                  </div>
+  
+                  <div class="config-section">
+                      <h4>Preferências do Sistema</h4>
+                      <div class="input-group">
+                          <label>Proteção Ocular (Luz Noturna)</label>
+                          <select id="inp-p-eye" onchange="userGoals.nightMode=this.value; saveAllData(); toggleNightModeClass();"><option value="off">Desligado</option><option value="on">Ligado (Filtro Amarelo)</option></select>
+                      </div>
+                      <div class="input-group">
+                          <label>Modo Privacidade Oculta</label>
+                          <select id="inp-p-priv" onchange="userGoals.privacy=this.value; saveAllData(); aplicarPrivacidade();"><option value="off">Desligado (Capas Visíveis)</option><option value="on">Ligado (Borrar Capas da Grade)</option></select>
+                      </div>
+                      <div class="input-row">
+                          <div class="input-group">
+                              <label>Tipografia do Sistema</label>
+                              <select id="inp-p-font" onchange="userGoals.appFont=this.value; saveAllData(); document.documentElement.style.setProperty('--app-font', this.value);">
+                                  <option value="'Nunito', sans-serif">Nunito (Moderna)</option>
+                                  <option value="'Merriweather', serif">Merriweather (Livro)</option>
+                                  <option value="'Fira Code', monospace">Fira Code (Hacker)</option>
+                                  <option value="'Poppins', sans-serif">Poppins (Elegante)</option>
+                                  <option value="'Quicksand', sans-serif">Quicksand (Suave)</option>
+                                  <option value="'Pacifico', cursive">Pacifico (Vintage)</option>
+                                  <option value="'Caveat', cursive">Caveat (Manuscrito)</option>
+                              </select>
+                          </div>
+                          <div class="input-group"><label>Tamanho</label><select id="inp-p-size" onchange="userGoals.appFontSize=this.value; saveAllData(); document.documentElement.style.setProperty('--app-font-size', this.value);"><option value="12px">Pequena</option><option value="14px">Média</option><option value="16px">Grande</option></select></div>
+                      </div>
+                      <div class="input-group" style="margin-bottom:0;">
+                          <label>Plano de Fundo Personalizado</label>
+                          <div style="display:flex; gap:10px;">
+                              <label class="btn-s" style="flex:1; cursor:pointer; text-align:center;">Procurar Foto <input type="file" accept="image/*" onchange="changeAppBg(event)" style="display:none;"></label>
+                              <button class="btn-s" style="flex:1; border-color:var(--danger); color:var(--danger);" onclick="userGoals.appBg=''; saveAllData(); document.body.style.backgroundImage='none';">Remover Fundo</button>
+                          </div>
+                      </div>
+                      <div class="input-group" style="margin-top:15px; margin-bottom:0;"><label>Velocidade de Leitura Média (WPM)</label><input type="number" id="inp-wpm" placeholder="Padrão recomendado: 200 palavras/min" onchange="userGoals.wpm=this.value; saveAllData(); renderProfileStats();"></div>
+                  </div>
+  
+                  <div class="config-section" style="border-color: var(--primary);">
+                      <h4>Zona de Recuperação (Anti-Ressaca)</h4>
+                      <button class="btn-primary" style="background:linear-gradient(135deg, #8e2de2, #4a00e0); box-shadow: 0 4px 15px rgba(142,45,226,0.4); margin-bottom:10px;" onclick="abrirRoleta()">🔮 Iniciar Sorteio Automático</button>
+                      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;"><h3 style="font-size:11px; font-weight:900; color:var(--text-muted); text-transform:uppercase;">🎯 Desafio Literário</h3><button class="btn-s" style="height:26px; padding:0 10px; font-size:10px;" onclick="gerarDesafioAleatorio()">Novo Desafio</button></div>
+                      <p id="txt-desafio-dia" style="font-size:12px; color:var(--text-main); font-weight:bold; font-style:italic; line-height: 1.4;">Clique no botão para receber seu desafio.</p>
+                  </div>
+  
+                  <div class="theme-selector" style="margin-bottom: 0;">
+                      <h3 style="color:var(--text-main); font-size:12px; margin-bottom:10px; text-transform:uppercase;">🎨 Paleta de Cores do App</h3>
+                      <div class="theme-circles" id="themes-container"></div>
+                  </div>
+  
+                  <div class="config-section" style="border-color: var(--danger);">
+                      <h4 style="color: var(--danger); border-bottom-color: rgba(255,23,68,0.2);">Banco de Dados Local</h4>
+                      <div style="display: flex; gap: 10px;">
+                          <button class="btn-s" style="flex: 1;" onclick="exportData()">💾 Criar Backup</button>
+                          <label class="btn-s" style="flex: 1; cursor: pointer; text-align:center; margin: 0;">📂 Restaurar<input type="file" id="inp-import" accept=".json" style="display: none;" onchange="importData(event)"></label>
+                      </div>
+                      <button class="btn-s" style="width:100%; border-color:#00e5ff; color:#00e5ff;" onclick="exportarTXT()">📄 Baixar Planilha CSV</button>
+                      <button class="btn-s" style="width:100%; border-color:var(--danger); color:var(--danger);" onclick="alert('Função de Limpeza de Cache de Imagens em Desenvolvimento.')">🧹 Limpar Cache do Sistema</button>
+                      <button class="danger-btn" style="margin-bottom:0;" onclick="resetDatabase()">⚠️ Formatar Tudo (Reset Fabrica)</button>
+                  </div>
+  
+              </div>
+          </div>
+      </main>
+      <div class="modal" id="modal-config">
+          <div class="m-cont" style="height: auto; max-height: 92vh;">
+              <button class="m-close-btn" onclick="document.getElementById('modal-config').style.display='none'">×</button>
+              <div class="m-body" style="padding-bottom: 30px;">
+                  <h3 style="font-weight: 900; color: var(--primary); font-size: 16px; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px;">Opções de Visualização</h3>
+                  
+                  <div class="config-grid">
+                      <div class="config-section">
+                          <h4>Interface e Texturas</h4>
+                          <div class="input-group">
+                              <label>Formato Físico da Grade (20 Opções)</label>
+                              <select id="inp-cfg-layout" onchange="userGoals.cfgLayout=this.value; saveAllData(); renderGrids(); renderHistoryView(); if(currentPasta) abrirPasta(currentPasta);">
+                                  <option value="lay-classic">Clássico (Retângulos)</option><option value="lay-compact">Compacto</option>
+                                  <option value="lay-list">Lista Horizontal</option><option value="lay-minimal">Minimalista</option>
+                                  <option value="lay-book">Estilo Livro 3D</option><option value="lay-circular">Círculos de Capa</option>
+                                  <option value="lay-polaroid">Cards Polaroid</option><option value="lay-masonry">Estilo Pinterest</option>
+                                  <option value="lay-banner">Banners Horizontais</option><option value="lay-netflix">Carrossel Netflix</option>
+                                  <option value="lay-ticket">Formato Ingresso</option><option value="lay-vinyl">Disco de Vinil</option>
+                                  <option value="lay-manga">Estilo Mangá</option><option value="lay-grid-lg">Grade Gigante</option>
+                                  <option value="lay-grid-sm">Miniaturas</option><option value="lay-stamp">Formato Selo</option>
+                                  <option value="lay-elegant">Elegante (Sem borda)</option><option value="lay-brutalist">Brutalista Quadrado</option>
+                                  <option value="lay-floating">Flutuante Absoluto</option><option value="lay-zine">Zine (Desalinhado)</option>
+                              </select>
+                          </div>
+                          <div class="input-group">
+                              <label>Texturas de Cobertura (20 Opções)</label>
+                              <select id="inp-cfg-texture" onchange="userGoals.cfgTexture=this.value; saveAllData(); renderGrids(); renderHistoryView(); if(currentPasta) abrirPasta(currentPasta);">
+                                  <option value="tex-default">Sólido Padrão</option><option value="tex-glass">Vidro Fosco (Glass)</option>
+                                  <option value="tex-neu">Neumorfismo Suave</option><option value="tex-glow">Brilho da Cor do Tema</option>
+                                  <option value="tex-holo">Holográfico Discreto</option><option value="tex-velvet">Veludo Escuro</option>
+                                  <option value="tex-outline">Apenas Bordas (Clean)</option><option value="tex-metallic">Metalizado Escuro</option>
+                                  <option value="tex-paper-smooth">Papel Liso Moderno</option><option value="tex-acrylic">Acrílico Premium</option>
+                                  <option value="tex-matte">Escuro Matte</option><option value="tex-gradient">Degrade Suave</option>
+                                  <option value="tex-grain">Textura Granulada</option><option value="tex-frosted">Vidro Congelado</option>
+                                  <option value="tex-shadow">Sombras Densas 3D</option><option value="tex-neon-border">Borda Neon</option>
+                                  <option value="tex-pastel">Modo Pastel (Claro)</option><option value="tex-dark-matter">Matéria Escura</option>
+                                  <option value="tex-ink">Tinta Lateral</option><option value="tex-grid-line">Grade de Linhas</option>
+                              </select>
+                          </div>
+                          <div class="input-group">
+                              <label>Animação de Interação (20 Efeitos)</label>
+                              <select id="inp-cfg-anim" onchange="userGoals.cfgAnim=this.value; saveAllData(); renderGrids(); renderHistoryView(); if(currentPasta) abrirPasta(currentPasta);">
+                                  <option value="anim-hover">Suave Padrão</option><option value="anim-pulse">Pulsação Brilhante</option>
+                                  <option value="anim-shake">Tremor (Shake)</option><option value="anim-zoom">Focar na Capa</option>
+                                  <option value="anim-tilt">Inclinação 3D</option><option value="anim-bounce">Pulo Vertical</option>
+                                  <option value="anim-float">Flutuar Gravidade</option><option value="anim-glitch">Glitch Cibernético</option>
+                                  <option value="anim-glow">Brilho Intenso Capa</option><option value="anim-none">Sem Animações</option>
+                                  <option value="anim-spin">Rotação Leve</option><option value="anim-jelly">Efeito Gelatina</option>
+                                  <option value="anim-swing">Pêndulo (Swing)</option><option value="anim-fade-up">Surgir Cima</option>
+                                  <option value="anim-blur-in">Desfocar para Focar</option><option value="anim-squeeze">Esmagar (Squeeze)</option>
+                                  <option value="anim-flip">Giro 3D Leve</option><option value="anim-wobble">Balanço (Wobble)</option>
+                                  <option value="anim-heartbeat">Batimento Cardíaco</option><option value="anim-slide-right">Deslizar Direita</option>
+                              </select>
+                          </div>
+                      </div>
+  
+                      <div class="config-section">
+                          <h4>Janela da Obra (Modal)</h4>
+                          <div class="input-group">
+                              <label>Design da Janela (25 Layouts)</label>
+                              <select id="inp-cfg-modal" onchange="userGoals.cfgModal=this.value; saveAllData();">
+                                  <option value="v-classic">Padrão Clássico (Lado a Lado)</option>
+                                  <option value="v-focus">Foco Central (Capa Grande)</option>
+                                  <option value="v-sidebar">Sidebar Dividida</option>
+                                  <option value="v-banner">Modo Banner (Capa de Fundo)</option>
+                                  <option value="v-glass">Transparente (Vidro Fosco Premium)</option>
+                                  <option value="v-minimal">Minimalista Absoluto (Clean)</option>
+                                  <option value="v-novel">Páginas de Livro Clássico Realista</option>
+                                  <option value="v-dark">Escuro Total (AMOLED)</option>
+                                  <option value="v-terminal">Terminal Hacker Verde</option>
+                                  <option value="v-immersive">Imersivo (Fundo Capa Borrada)</option>
+                                  <option value="v-card">Modo Cartão Arredondado</option>
+                                  <option value="v-split">Tela Dividida Meio a Meio</option>
+                                  <option value="v-hologram">Holograma Translúcido</option>
+                                  <option value="v-neumorphic">Neumorfismo Obra</option>
+                                  <option value="v-brutalist">Brutalista Alto Contraste</option>
+                                  <option value="v-cyberpunk">Cyberpunk Neon</option>
+                                  <option value="v-retro">Retrô 8-bits Win95</option>
+                                  <option value="v-notebook">Caderno Pautado</option>
+                                  <option value="v-polaroid">Quadro Polaroid Expandido</option>
+                                  <option value="v-floating-cover">Capa Flutuante Livre</option>
+                                  <option value="v-gradient">Fundo Gradiente Fluído</option>
+                                  <option value="v-monochrome">Monocromático Absoluto</option>
+                                  <option value="v-comic">HQ / Quadrinhos PopArt</option>
+                                  <option value="v-cinema">Cinema Widescreen</option>
+                                  <option value="v-outline">Apenas Contornos Linhas</option>
+                              </select>
+                          </div>
+                          <div class="input-group">
+                              <label>Filtro de Melhoria Visual (IA HD)</label>
+                              <select id="inp-cfg-hd" onchange="userGoals.cfgHD=this.value; saveAllData(); renderGrids(); renderHistoryView(); if(currentPasta) abrirPasta(currentPasta);">
+                                  <option value="off">Desligado (Original)</option><option value="on">Ligado (Saturação e Contraste)</option>
+                              </select>
+                          </div>
+                      </div>
+                  </div>
+                  <button class="btn-primary" onclick="document.getElementById('modal-config').style.display='none'">Salvar Alterações</button>
+              </div>
+          </div>
+      </div>
+  
+      <div class="modal" id="modal-obra">
+          <div class="m-cont" id="m-cont-scroll">
+              <button class="m-close-btn" onclick="document.getElementById('modal-obra').style.display='none'">×</button>
+              <div id="m-body" class="m-body" style="padding-bottom: 40px;">
+                  <div class="m-header" id="m-header-box">
+                      <div class="m-cover-wrapper"><img src="" id="m-cov" class="m-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"><div class="fallback-cover" style="display:none;" id="m-cov-fallback"></div></div>
+                      <div class="m-title-block"><h3 id="m-tit" style="font-size: 18px; font-weight: 900; color: var(--text-main); line-height: 1.3;"></h3><div id="m-aut" style="font-size: 13px; color: var(--text-muted); margin-top: 4px;"></div><div id="m-tipo" style="font-size: 11px; color: var(--primary); font-weight: bold; margin-top: 4px; text-transform: uppercase;"></div></div>
+                  </div>
+                  <div class="m-tags-wrap" id="m-tag"></div>
+                  <div class="m-info-list">
+                      <div class="m-info-row"><span class="m-info-label">Status</span><span class="m-info-value" id="m-sta-icon"></span></div>
+                      <div class="m-info-row"><span class="m-info-label">Progresso</span><span class="m-info-value"><span id="m-cap"></span><span id="m-pulse"></span></span></div>
+                      <div class="m-info-row"><span class="m-info-label">Nota</span><span class="m-info-value" id="m-rat-rer" style="color:var(--warning);"></span></div>
+                      <div class="m-info-row" id="m-row-fandom" style="display:none;"><span class="m-info-label">Fandom</span><span class="m-info-value" id="m-fandom" style="font-size:11px;"></span></div>
+                      <div class="m-info-row" id="m-row-shipp" style="display:none;"><span class="m-info-label">Casal</span><span class="m-info-value" id="m-shipp" style="color:#ff6b6b; font-size:11px;"></span></div>
+                  </div>
+                  <div class="m-action-grid"><button class="m-btn m-btn-primary" onclick="abrirLeitorOnline()">Acessar Origem</button><button class="m-btn m-btn-secondary" onclick="addChapter()">+1 Capítulo</button><button class="m-btn m-btn-secondary" style="border-color: var(--primary); color: var(--primary);" onclick="syncChapters()">Sincronizar</button></div>
+                  <div id="m-syn-container"><div class="m-section-title">Sinopse</div><div class="m-text-box" id="m-syn"></div></div>
+                  <div id="m-log-container"><div class="m-section-title">Auditoria (Histórico)</div><div class="m-text-box" id="m-log-list" style="max-height: 160px; overflow-y:auto; padding:15px;"></div></div>
+                  <div id="m-rev-container"><div class="m-section-title">Resenha Crítica</div><div class="m-text-box" id="m-rev" style="font-style:italic;"></div></div>
+                  <div id="m-similar-container"><div class="m-section-title" style="margin-top:10px;">Obras Semelhantes</div><div class="m-similar-grid" id="m-similar-grid"></div></div>
+                  <div style="display:flex; gap:10px; margin-top: 15px;"><button class="m-btn m-btn-secondary" style="flex:1; font-size:11px;" onclick="editFic()">Editar Registro</button><button class="m-btn m-btn-secondary" style="flex:1; font-size:11px; border-color:var(--danger); color:var(--danger);" onclick="deleteFic()">Apagar Definitivo</button></div>
+              </div>
+          </div>
+      </div>
+      
+      <div class="modal" id="modal-estatisticas"><div class="m-cont" style="height:85vh; padding:25px; padding-bottom:40px;"><button class="m-close-btn" onclick="document.getElementById('modal-estatisticas').style.display='none'">×</button><h3 style="margin-bottom:20px; color: var(--primary); font-size: 18px; font-weight: 900; text-transform: uppercase;">📊 Analytics do Leitor</h3><div class="stat-grid-2"><div class="stat-card-mini"><h4>Total de Obras</h4><p id="s-tot">0</p></div><div class="stat-card-mini"><h4>Concluídas</h4><p id="s-con" style="color:var(--success);">0</p></div><div class="stat-card-mini"><h4>Média de Notas</h4><p id="s-avg-rat" style="color:var(--warning);">0.0</p></div><div class="stat-card-mini"><h4>Taxa Conclusão</h4><p id="s-taxa-con">0%</p></div></div><div class="stat-card"><div class="stat-info"><h4>Maior Obra Lida</h4><p id="s-max-cap" style="font-size:14px;">-</p></div><div class="stat-icon">📖</div></div><div class="stat-card"><div class="stat-info"><h4>Autor Frequente</h4><p id="s-fav-aut" style="font-size:14px;">-</p></div><div class="stat-icon">✍️</div></div><h4 style="color:var(--text-main); margin-bottom:10px; font-size:12px; text-transform:uppercase; font-weight:900; margin-top:20px;">Análise de Gêneros</h4><div id="s-g-list" style="max-height: 180px; overflow-y: auto; background: var(--bg-surface); padding: 15px; border-radius: 12px; border: 1px solid var(--border);"></div></div></div>
+      
+      <div class="modal" id="modal-leitor-online"><div style="width:100%; height:100%; background:var(--bg-base); display:flex; flex-direction:column;"><div style="padding:15px; background:var(--bg-surface); display:flex; justify-content:space-between; border-bottom:1px solid var(--border);"><button onclick="document.getElementById('modal-leitor-online').style.display='none'; document.getElementById('iframe-leitor').src=''; document.getElementById('modal-obra').style.display='flex';" class="btn-s">Fechar e Voltar</button><button onclick="window.open(activeFicLink, '_blank')" class="btn-s" style="background:var(--primary); color:#fff; border: none;">Abrir Fora do App</button></div><iframe id="iframe-leitor" style="flex:1; border:none; background:#fff;"></iframe></div></div>
+      
+      <div class="modal" id="modal-perfil"><div class="m-cont" style="height:auto; padding:25px; border-radius:16px; margin:20px;"><h3 style="margin-bottom:15px; font-weight:900;">Editar Nome do Perfil</h3><input type="text" id="inp-prof-name" placeholder="Insira seu nome/apelido..." style="margin-bottom:15px;"><button class="btn-primary" onclick="saveProfile()">Salvar Modificações</button></div></div>
+      
+      <div class="modal" id="modal-roleta"><div class="m-cont" style="height:auto; padding:30px; text-align:center;"><button class="m-close-btn" onclick="document.getElementById('modal-roleta').style.display='none'">×</button><h3 style="color:var(--primary); font-weight:900; text-transform:uppercase; font-size: 18px;">🔮 Sorteio de Leitura</h3><p style="color:var(--text-muted); font-size:13px; margin-bottom:25px;">Deixe o algoritmo escolher sua próxima obra e abri-la automaticamente para você.</p><div id="roleta-resultado" style="background:var(--bg-elevated); border:1px solid var(--border); border-radius:12px; padding:35px 15px; margin-bottom:25px; font-size:16px; font-weight:900; color:var(--text-main); box-shadow: inset 0 2px 10px rgba(0,0,0,0.3);">Aguardando Início...</div><button class="btn-primary" id="btn-spin" onclick="girarRoleta()" style="height: 50px;">Realizar Sorteio</button></div></div>
+  </div>
+  
+  <script>
+      const idb = {
+          db: null,
+          init: function() { return new Promise((resolve, reject) => { let req = indexedDB.open('NymosDB_Pro_V2', 1); req.onupgradeneeded = e => { let _db = e.target.result; if(!_db.objectStoreNames.contains('store')) { _db.createObjectStore('store'); } }; req.onsuccess = e => { this.db = e.target.result; resolve(); }; req.onerror = e => reject(e); }); },
+          set: function(key, val) { return new Promise((resolve, reject) => { let tx = this.db.transaction('store', 'readwrite'); let req = tx.objectStore('store').put(val, key); req.onsuccess = () => resolve(); req.onerror = e => reject(e); }); },
+          get: function(key) { return new Promise((resolve, reject) => { let tx = this.db.transaction('store', 'readonly'); let req = tx.objectStore('store').get(key); req.onsuccess = e => resolve(e.target.result); req.onerror = e => reject(e); }); }
+      };
+  
+      const _ = id => document.getElementById(id);
+      let db = []; let userGoals = {}; let activeFicId = null; let activeFicLink = ''; let tempAutoCover = '';
+      let currentStatusTab = 'all'; let currentPasta = '';
+      
+      const THEMES = { 
+          'duskwood': { p: '#d30000', grad: 'linear-gradient(135deg, #d30000, #590000)' }, 
+          'cyberpunk': { p: '#00ffff', grad: 'linear-gradient(135deg, #ff00ff, #00ffff)' }, 
+          'matcha': { p: '#86A789', grad: 'linear-gradient(135deg, #4F6F52, #86A789)' }, 
+          'abyss': { p: '#4b0082', grad: 'linear-gradient(135deg, #000000, #4b0082)' },
+          'ocean': { p: '#0077be', grad: 'linear-gradient(135deg, #001e36, #0077be)' },
+          'gold': { p: '#ffc107', grad: 'linear-gradient(135deg, #332600, #ffc107)' }
+      };
+  
+      const listaDesafios = [
+          "Avançar pelo menos 2 capítulos de uma obra pausada.",
+          "Ler o equivalente a 50 páginas de uma obra de ficção.",
+          "Preencher as novas informações (Fandom/Casal) de 3 obras antigas.",
+          "Deixar uma resenha crítica em sua leitura mais recente.",
+          "Ativar o Modo Privacidade nas configurações e organizar a grade."
+      ];
+  
+      // CONVERSOR DE COR MANUAL PARA O ALGORITMO
+      function hexToSortValue(hex) {
+          if(hex === "#000000") return null; // Se estiver preto, ignora e tenta ler a capa
+          let r = parseInt(hex.substring(1,3), 16) / 255;
+          let g = parseInt(hex.substring(3,5), 16) / 255;
+          let b = parseInt(hex.substring(5,7), 16) / 255;
+          let max = Math.max(r,g,b), min = Math.min(r,g,b);
+          let h = 0, s = 0, l = (max + min) / 2;
+          if(max !== min) {
+              let d = max - min;
+              s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+              if(max === r) h = (g - b) / d + (g < b ? 6 : 0);
+              else if(max === g) h = (b - r) / d + 2;
+              else h = (r - g) / d + 4;
+              h = Math.round((h / 6) * 360);
+          }
+          s = Math.round(s * 100); l = Math.round(l * 100);
+          let sortValue = 0;
+          if (l < 20 || (s < 15 && l < 40)) sortValue = 1000 + l;
+          else if (l > 85 || (s < 15 && l > 70)) sortValue = 1100 + l;
+          else if (s < 20) sortValue = 1200 + l;
+          else {
+              let adjustedHue = h;
+              if (h >= 340) adjustedHue = h - 360; 
+              sortValue = adjustedHue;
+          }
+          return sortValue;
+      }
+  
+      // ALGORITMO CROMÁTICO DE IMAGEM (Fallback se não houver cor manual)
+      async function getDominantColorGroup(imgSrc) { 
+          return new Promise((resolve) => { 
+              if(!imgSrc) return resolve({ sortValue: 9999 }); 
+              let img = new Image(); 
+              if(!imgSrc.startsWith('data:image')) img.crossOrigin = "Anonymous"; 
+              img.onload = () => { 
+                  try { 
+                      let canvas = document.createElement('canvas'); let ctx = canvas.getContext('2d'); canvas.width = 40; canvas.height = 40; ctx.drawImage(img, 0, 0, 40, 40); 
+                      let data = ctx.getImageData(0, 0, 40, 40).data; let rA=0, gA=0, bA=0, count=0; 
+                      for (let i = 0; i < data.length; i += 4) { if(data[i+3] < 200) continue; rA += data[i]; gA += data[i+1]; bA += data[i+2]; count++; } 
+                      if(count === 0) return resolve({ sortValue: 9999 }); 
+                      let r = rA/count, g = gA/count, b = bA/count; 
+                      let rN = r/255, gN = g/255, bN = b/255; 
+                      let max = Math.max(rN,gN,bN), min = Math.min(rN,gN,bN); 
+                      let h = 0, s = 0, l = (max + min) / 2; 
+                      if(max !== min) { 
+                          let d = max - min; s = l > 0.5 ? d / (2 - max - min) : d / (max + min); 
+                          if(max === rN) h = (gN - bN) / d + (gN < bN ? 6 : 0); else if(max === gN) h = (bN - rN) / d + 2; else h = (rN - gN) / d + 4; 
+                          h = Math.round((h / 6) * 360); 
+                      } 
+                      s = Math.round(s * 100); l = Math.round(l * 100); 
+                      let sortValue = 0;
+                      if (l < 20 || (s < 15 && l < 40)) sortValue = 1000 + l;
+                      else if (l > 85 || (s < 15 && l > 70)) sortValue = 1100 + l;
+                      else if (s < 20) sortValue = 1200 + l;
+                      else {
+                          let adjustedHue = h;
+                          if (h >= 340) adjustedHue = h - 360; 
+                          sortValue = adjustedHue;
+                      }
+                      resolve({ sortValue: sortValue }); 
+                  } catch(e) { resolve({ sortValue: 9999 }); } 
+              }; 
+              img.onerror = () => resolve({ sortValue: 9999 }); 
+              img.src = imgSrc; 
+          }); 
+      }
+  
+      window.onload = async () => {
+          await idb.init(); let savedDb = await idb.get('db'); if(savedDb) db = savedDb; let savedGoals = await idb.get('goals'); if(savedGoals) userGoals = savedGoals;
+          
+          if(!userGoals.theme) userGoals.theme = 'duskwood'; 
+          if(!userGoals.cfgLayout) userGoals.cfgLayout = 'lay-classic'; if(!userGoals.cfgTexture) userGoals.cfgTexture = 'tex-default'; if(!userGoals.cfgAnim) userGoals.cfgAnim = 'anim-hover';
+          if(!userGoals.cfgModal) userGoals.cfgModal = 'v-classic'; if(!userGoals.cfgHD) userGoals.cfgHD = 'off';
+          if(!userGoals.metaTarget) userGoals.metaTarget = 5; if(!userGoals.metaAno) userGoals.metaAno = 50; if(!userGoals.wpm) userGoals.wpm = 200;
+          if(!userGoals.privacy) userGoals.privacy = 'off'; if(!userGoals.nightMode) userGoals.nightMode = 'off';
+          
+          if(userGoals.appFont) document.documentElement.style.setProperty('--app-font', userGoals.appFont);
+          if(userGoals.appFontSize) document.documentElement.style.setProperty('--app-font-size', userGoals.appFontSize);
+          
+          if(userGoals.appBg) { document.body.style.backgroundImage = `url(${userGoals.appBg})`; document.documentElement.style.setProperty('--bg-opacity', '0.7'); }
+          else { document.body.style.backgroundImage = 'none'; document.documentElement.style.setProperty('--bg-opacity', '0'); }
+          
+          aplicarPrivacidade(); toggleNightModeClass();
+          
+          if(userGoals.pin){ let p = prompt("Sistema Bloqueado. Insira o seu PIN de segurança:"); if(p !== userGoals.pin){ document.body.innerHTML = "<h1 style='color:red;text-align:center;margin-top:50px;'>Acesso Negado</h1>"; return; } }
+          if(userGoals.name) _('prof-name-disp').innerText = userGoals.name; if(userGoals.avatar) { _('prof-avatar-disp').style.backgroundImage = "url('"+userGoals.avatar+"')"; _('prof-avatar-icon').style.display = 'none'; }
+          if(userGoals.tituloCustom) _('prof-title').innerText = userGoals.tituloCustom;
+          if(userGoals.diarioSecreto) _('inp-p-diario').value = userGoals.diarioSecreto;
+          if(userGoals.desafioDiaText) _('txt-desafio-dia').innerText = userGoals.desafioDiaText;
+          
+          _('inp-cfg-layout').value = userGoals.cfgLayout; _('inp-cfg-texture').value = userGoals.cfgTexture; _('inp-cfg-anim').value = userGoals.cfgAnim; _('inp-cfg-modal').value = userGoals.cfgModal; _('inp-cfg-hd').value = userGoals.cfgHD;
+          _('inp-p-bio').value = userGoals.bio || ''; _('inp-p-mood').value = userGoals.mood || '📖 Focado na Leitura'; _('inp-p-fixo').value = userGoals.livroFixo || ''; _('inp-wpm').value = userGoals.wpm; _('inp-p-priv').value = userGoals.privacy; _('inp-p-font').value = userGoals.appFont || "'Nunito', sans-serif"; _('inp-p-size').value = userGoals.appFontSize || '14px'; _('inp-p-eye').value = userGoals.nightMode;
+          
+          populateSecurityFilters(); atualizarOfensiva(); buildThemesUI(); applyTheme(); populateChips(); renderProfileStats(); checkDailyGoalUI(); switchView('biblioteca');
+      };
+  
+      async function saveAllData() { await idb.set('db', db); await idb.set('goals', userGoals); }
+      function padronizarTexto(str) { return str ? str.toString().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim() : ''; }
+      function formatarData(ts) { let d = new Date(ts); return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`; }
+      
+      function aplicarPrivacidade() { if(userGoals.privacy === 'on') { document.body.classList.add('privacy-blur'); } else { document.body.classList.remove('privacy-blur'); } }
+      function toggleNightModeClass() { if(userGoals.nightMode === 'on') { document.body.classList.add('night-mode'); } else { document.body.classList.remove('night-mode'); } }
+      function changeAppBg(e) { let f = e.target.files[0]; if(f){ let r = new FileReader(); r.onload = ev => { userGoals.appBg = ev.target.result; saveAllData(); document.body.style.backgroundImage = `url(${userGoals.appBg})`; document.documentElement.style.setProperty('--bg-opacity', '0.7'); alert('Fundo do sistema atualizado.'); }; r.readAsDataURL(f); } }
+      function mudarTituloCustom() { let t = prompt("Defina o seu Título de Leitor:", userGoals.tituloCustom || _('prof-title').innerText); if(t) { userGoals.tituloCustom = t; _('prof-title').innerText = t; saveAllData(); } }
+      function gerarDesafioAleatorio() { let d = listaDesafios[Math.floor(Math.random() * listaDesafios.length)]; userGoals.desafioDiaText = d; _('txt-desafio-dia').innerText = d; saveAllData(); }
+  
+      function populateSecurityFilters() { let allWarnings = new Set(["Violência", "Sangue", "Morte", "Abuso", "Tortura", "Gore", "Drogas", "Estupro"]); db.forEach(x => { if(x.war) x.war.split(',').forEach(w => { let wt = w.trim(); if(wt) allWarnings.add(wt); }); }); let container = _('f-block-war-container'); if(!container) return; container.innerHTML = Array.from(allWarnings).sort().map(w => `<span class="filter-chip" onclick="this.classList.toggle('active'); renderGrids();">${w}</span>`).join(''); }
+  
+      function renderGrids() {
+          let b = padronizarTexto(_('f-busca') ? _('f-busca').value : ''); let sO = _('f-ordem') ? _('f-ordem').value : 'rec'; let sF = _('f-fav') ? _('f-fav').value : 'all'; let sT = _('f-tipo') ? _('f-tipo').value : 'all'; 
+          let blockedTriggers = Array.from(document.querySelectorAll('#f-block-war-container .filter-chip.active')).map(el => el.innerText.toLowerCase());
+          let arr = db.filter(x => { let hasBlocked = blockedTriggers.some(t => x.war && x.war.toLowerCase().includes(t)); if (hasBlocked) return false; return (!b || padronizarTexto(x.tit).includes(b) || padronizarTexto(x.aut).includes(b) || padronizarTexto(x.fandom).includes(b) || padronizarTexto(x.shipp).includes(b)) && (currentStatusTab === 'all' || padronizarTexto(x.sta) === currentStatusTab) && (sF === 'all' || x.fav === '1') && (sT === 'all' || padronizarTexto(x.tipo) === sT); });
+          
+          if (sO === 'az') arr.sort((a, b) => (a.tit || '').localeCompare(b.tit || '')); 
+          else if (sO === 'za') arr.sort((a, b) => (b.tit || '').localeCompare(a.tit || '')); 
+          else if (sO === 'cor') arr.sort((a, b) => (a.sortValue || 9999) - (b.sortValue || 9999)); // Algoritmo Arco-íris blindado
+          else if (sO === 'nota_alta') arr.sort((a, b) => (parseFloat(b.rat)||0) - (parseFloat(a.rat)||0)); 
+          else if (sO === 'caps_mais') arr.sort((a, b) => (parseInt(b.cap)||0) - (parseInt(a.cap)||0)); 
+          else arr.sort((a, b) => b.id - a.id);
+          
+          let html = ''; arr.forEach(x => { let novidadeTag = x.hasNewChapter ? '<div class="card-badge-new">NOVO</div>' : ''; html += `<div class="card" onclick="openModal('${x.id}')"><div class="card-img-wrapper"><img src="${x.cov||''}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"><div class="fallback-cover" style="display:none;">${x.tit}</div><div class="card-badge">${x.sta||''}</div>${novidadeTag}</div><div class="card-info"><div class="card-title">${x.tit}</div><div class="card-author">${x.aut||''}</div></div></div>`; });
+          let grid = _('grid-all'); grid.innerHTML = html || '<p style="grid-column:1/-1; text-align:center; color:var(--text-muted); padding:20px;">Nenhum registro encontrado no acervo.</p>'; grid.className = `grid ${userGoals.cfgLayout} ${userGoals.cfgTexture} ${userGoals.cfgAnim} ${userGoals.cfgHD === 'on' ? 'ia-hd' : ''}`;
+      }
+  
+      // Salvar Assíncrono com os novos 10 campos e Cor Manual
+      async function saveFic(e) { 
+          e.preventDefault(); 
+          let btn = _('btn-save'); btn.innerHTML = "💾 Registrando..."; btn.disabled = true;
+          try { 
+              let id = _('edit-id').value; let file = _('inp-cov').files[0]; 
+              let manualColorHex = _('inp-cor-manual') ? _('inp-cor-manual').value : "#000000";
+              
+              const processData = async (b64) => { 
+                  let f = { 
+                      id: id || String(Date.now()), tit: _('inp-tit').value, aut: _('inp-aut').value, tipo: _('inp-tipo').value, sta: _('inp-sta').value, cap: _('inp-cap').value, rat: _('inp-rat').value, wds: _('inp-wds').value, rer: _('inp-rer').value, fol: _('inp-fol').value, fav: _('inp-fav').value, tag: _('inp-tag').value, war: _('inp-war').value, syn: _('inp-syn').value, rev: _('inp-rev').value, music: _('inp-music').value, cov: b64, lnk: _('inp-lnk').value, lastd: _('inp-lastd').value,
+                      fandom: _('inp-fandom') ? _('inp-fandom').value : '', shipp: _('inp-shipp') ? _('inp-shipp').value : '', prio: _('inp-prio') ? _('inp-prio').value : '', lang: _('inp-lang') ? _('inp-lang').value : '', startd: _('inp-startd') ? _('inp-startd').value : '', tropes: _('inp-tropes') ? _('inp-tropes').value : '', corManual: manualColorHex
+                  }; 
+                  if (id) { 
+                      let old = db.find(x => x.id == id); 
+                      if (old) { f.capTotal = old.capTotal; f.hasNewChapter = old.hasNewChapter; f.lastRead = old.lastRead; f.logs = old.logs || []; } 
+                  } 
+                  if (!f.lastRead) f.lastRead = Date.now(); 
+                  if (!f.logs) f.logs = []; f.logs.push({ts: Date.now(), txt: id ? 'Auditoria: Registro Editado' : 'Auditoria: Obra Catalogada'}); 
+                  
+                  // Define a cor pela cor manual ou pela capa
+                  let manualSort = hexToSortValue(manualColorHex);
+                  if (manualSort !== null) {
+                      f.sortValue = manualSort;
+                  } else {
+                      let cg = await getDominantColorGroup(b64); 
+                      f.sortValue = cg.sortValue; 
+                  }
+                  
+                  if(id) db = db.filter(x => x.id != id); 
+                  db.unshift(f); tempAutoCover = ''; _('cov-preview').src = ''; _('cov-preview').style.display = 'none'; 
+                  await saveAllData(); populateSecurityFilters(); _('ficForm').reset(); _('edit-id').value = ''; _('inp-cor-manual').value = '#000000';
+                  
+                  btn.innerHTML = "💾 Salvar Obra no Nymos"; btn.disabled = false;
+                  switchView('biblioteca'); 
+              }; 
+  
+              if(file) { 
+                  let r = new FileReader(); 
+                  r.onload = ev => { 
+                      let img = new Image(); 
+                      img.onload = () => { 
+                          let canvas = document.createElement('canvas'); let ctx = canvas.getContext('2d'); 
+                          let w = img.width, h = img.height, max = 600; 
+                          if(w > h && w > max) { h *= max/w; w = max; } else if (h > max) { w *= max/h; h = max; } 
+                          canvas.width = w; canvas.height = h; ctx.drawImage(img, 0, 0, w, h); 
+                          processData(canvas.toDataURL('image/jpeg', 0.85)); 
+                      }; 
+                      img.src = ev.target.result; 
+                  }; 
+                  r.readAsDataURL(file); 
+              } else if (tempAutoCover) { 
+                  processData(tempAutoCover); 
+              } else { 
+                  processData(id ? db.find(x => x.id == id).cov : ''); 
+              } 
+          } catch (err) { 
+              alert("Erro durante o processo de gravação."); 
+              btn.innerHTML = "💾 Salvar Obra no Nymos"; btn.disabled = false;
+          } 
+      }
+  
+      function openModal(id) {
+          activeFicId = id; let f = db.find(x => x.id == id); if(!f) return; activeFicLink = f.lnk || ''; let img = _('m-cov'); img.src = f.cov || ''; img.style.display = 'block'; _('m-cov-fallback').style.display = 'none'; _('m-cov-fallback').innerText = f.tit; if(!f.cov) { img.style.display = 'none'; _('m-cov-fallback').style.display = 'flex'; }
+          _('m-tit').innerText = f.tit; _('m-aut').innerText = f.aut || 'Autor Desconhecido'; _('m-tipo').innerText = f.tipo || 'Obra'; _('m-sta-icon').innerText = f.sta; let textoCap = f.cap || '0'; if (f.capTotal) textoCap += ` / ${f.capTotal}`; _('m-cap').innerText = textoCap; _('m-rat-rer').innerText = f.rat ? `${f.rat} / 5` : "Sem Avaliação"; 
+          let pulseHtml = ''; if (f.sta && padronizarTexto(f.sta) === 'concluido') { pulseHtml = '<span class="pulse-badge pulse-green">✅ Finalizada</span>'; } else if (f.lastd) { let diffDays = Math.ceil(Math.abs(new Date() - new Date(f.lastd)) / (1000 * 60 * 60 * 24)); if (diffDays <= 15) pulseHtml = '<span class="pulse-badge pulse-green">🟢 Atualizando</span>'; else if (diffDays <= 60) pulseHtml = '<span class="pulse-badge pulse-yellow">🟡 Lenta</span>'; else pulseHtml = '<span class="pulse-badge pulse-red">🔴 Hiato</span>'; } else { pulseHtml = '<span class="pulse-badge pulse-gray">⚪ Indefinido</span>'; } _('m-pulse').innerHTML = pulseHtml;
+          
+          let tg = ''; if(f.fav == '1') tg += `<span class="m-tag" style="background: var(--warning); color: #000; border: none;">FAVORITO ⭐</span>`; if(f.tag) tg += f.tag.split(',').map(t => `<span class="m-tag">${t.trim()}</span>`).filter(t => t !== '<span class="m-tag"></span>').join(''); if(f.war) tg += f.war.split(',').map(w => `<span class="m-tag" style="border-color:var(--danger); color:var(--danger);">${w.trim()}</span>`).filter(w => w !== '<span class="m-tag" style="border-color:var(--danger); color:var(--danger);"></span>').join(''); if(f.tropes) tg += f.tropes.split(',').map(t => `<span class="m-tag" style="border-style:dashed;">${t.trim()}</span>`).filter(t => t !== '<span class="m-tag" style="border-style:dashed;"></span>').join(''); _('m-tag').innerHTML = tg; _('m-tag').style.display = tg ? 'flex' : 'none';
+          
+          if(f.fandom) { _('m-row-fandom').style.display = 'flex'; _('m-fandom').innerText = f.fandom; } else { _('m-row-fandom').style.display = 'none'; }
+          if(f.shipp) { _('m-row-shipp').style.display = 'flex'; _('m-shipp').innerText = f.shipp; } else { _('m-row-shipp').style.display = 'none'; }
+  
+          if(f.syn && f.syn.trim() !== '') { _('m-syn-container').style.display = 'block'; _('m-syn').innerText = f.syn; } else { _('m-syn-container').style.display = 'none'; } if(f.rev && f.rev.trim() !== '') { _('m-rev-container').style.display = 'block'; _('m-rev').innerText = f.rev; } else { _('m-rev-container').style.display = 'none'; }
+          let similar = db.filter(x => x.id !== f.id); let myTags = f.tag ? f.tag.toLowerCase().split(',').map(t => t.trim()).filter(t => t) : []; similar.forEach(x => { x.score = 0; let xTags = x.tag ? x.tag.toLowerCase() : ''; myTags.forEach(t => { if(xTags.includes(t)) x.score += 5; }); if(f.tipo && x.tipo && padronizarTexto(f.tipo) === padronizarTexto(x.tipo)) x.score += 2; if(f.aut && x.aut && padronizarTexto(f.aut) === padronizarTexto(x.aut)) x.score += 3; if(f.fandom && x.fandom && padronizarTexto(f.fandom) === padronizarTexto(x.fandom)) x.score += 10; }); similar.sort((a,b) => b.score - a.score); let top6 = similar.slice(0, 6); if(top6.length > 0 && top6[0].score > 0) { _('m-similar-container').style.display = 'block'; _('m-similar-grid').innerHTML = top6.map(x => `<div class="m-similar-card" onclick="openModal('${x.id}')"><img src="${x.cov||''}" class="m-similar-img" onerror="this.style.background='var(--primary)'"><div class="m-similar-title">${x.tit}</div></div>`).join(''); } else { _('m-similar-container').style.display = 'none'; }
+          if (f.logs && f.logs.length > 0) { _('m-log-container').style.display = 'block'; _('m-log-list').innerHTML = [...f.logs].sort((a,b) => b.ts - a.ts).map(l => `<div class="log-item"><div class="log-dot"></div><div class="log-date">${formatarData(l.ts)}</div><div class="log-text">${l.txt}</div></div>`).join(''); } else { _('m-log-container').style.display = 'none'; }
+          
+          _('m-cont-scroll').className = `m-cont ${userGoals.cfgModal}`; 
+          let headerBox = _('m-header-box'); if(userGoals.cfgModal === 'v-banner' && f.cov) { headerBox.style.backgroundImage = `url(${f.cov})`; } else { headerBox.style.backgroundImage = 'none'; }
+          _('m-cont-scroll').scrollTop = 0; _('modal-obra').style.display = 'flex';
+      }
+  
+      function addChapter() { let f = db.find(x => x.id == activeFicId); if(f) { f.cap = (parseInt(f.cap) || 0) + 1; f.lastRead = Date.now(); f.hasNewChapter = false; f.logs = f.logs || []; f.logs.push({ts: Date.now(), txt: `Avançou para o capítulo ${f.cap}`}); atualizarOfensiva(); checkMetaDiaria(); saveAllData(); openModal(activeFicId); renderGrids(); renderProfileStats(); } }
+      function syncChapters() { let f = db.find(x => x.id == activeFicId); if(!f) return; let atual = f.capTotal || parseInt(f.cap) || 0; let novoCap = prompt(`Volume atual registrado: ${f.cap||0}.\nInserir a numeração do volume recém-disponibilizado na fonte:`, atual); if(novoCap !== null) { let parsed = parseInt(novoCap); if(!isNaN(parsed) && parsed > atual) { f.capTotal = parsed; f.hasNewChapter = true; f.lastd = new Date().toISOString().split('T')[0]; f.logs = f.logs || []; f.logs.push({ts: Date.now(), txt: `Sincronização: Volume estendido para ${parsed}`}); saveAllData(); openModal(activeFicId); renderGrids(); } else if (parsed <= atual) { alert("Erro de inserção: O valor deve ser progressivo."); } } }
+      function deleteFic() { if(confirm("Ação irreversível. Prosseguir com a exclusão definitiva do registro?")) { db = db.filter(x => x.id != activeFicId); saveAllData(); _('modal-obra').style.display='none'; populateSecurityFilters(); renderGrids(); renderProfileStats(); } }
+      function editFic() { let f = db.find(x => x.id == activeFicId); if(!f) return; _('edit-id').value = f.id; _('inp-tit').value = f.tit||''; _('inp-aut').value = f.aut||''; _('inp-tipo').value = f.tipo||'Fanfic'; _('inp-sta').value = f.sta||'Para Ler'; _('inp-cap').value = f.cap||''; _('inp-lastd').value = f.lastd||''; _('inp-rat').value = f.rat||''; _('inp-wds').value = f.wds||''; _('inp-rer').value = f.rer||'0'; _('inp-fol').value = f.fol||''; _('inp-fav').value = f.fav||'0'; _('inp-tag').value = f.tag||''; _('inp-war').value = f.war||''; _('inp-syn').value = f.syn||''; _('inp-rev').value = f.rev||''; _('inp-lnk').value = f.lnk||''; _('inp-music').value = f.music||''; if(_('inp-fandom')) _('inp-fandom').value = f.fandom||''; if(_('inp-shipp')) _('inp-shipp').value = f.shipp||''; if(_('inp-prio')) _('inp-prio').value = f.prio||''; if(_('inp-lang')) _('inp-lang').value = f.lang||'Português'; if(_('inp-startd')) _('inp-startd').value = f.startd||''; if(_('inp-tropes')) _('inp-tropes').value = f.tropes||''; if(_('inp-cor-manual')) _('inp-cor-manual').value = f.corManual||'#000000'; _('modal-obra').style.display = 'none'; switchView('inicio'); }
+      function abrirLeitorOnline() { if(!activeFicLink) return alert("Parâmetro de URL vazio ou inexistente."); _('iframe-leitor').src = activeFicLink; _('modal-obra').style.display='none'; _('modal-leitor-online').style.display='flex'; }
+  
+      async function scanForUpdates() { let linksToScan = db.filter(x => x.lnk && padronizarTexto(x.sta) !== 'concluido' && padronizarTexto(x.sta) !== 'dropado'); if(linksToScan.length === 0) return alert("Nenhuma URL correspondente encontrada no banco."); let btn = _('btn-radar'); btn.innerHTML = "Examinando Fonte..."; btn.disabled = true; let achouAlgo = 0; for (let fic of linksToScan) { try { let res = await fetch(`https://api.allorigins.win/get?url=${encodeURIComponent(fic.lnk)}`); let data = await res.json(); let doc = new DOMParser().parseFromString(data.contents, "text/html"); let textToSearch = doc.body.innerText; if(fic.lnk.includes('archiveofourown.org')) { let statsElement = doc.querySelector('dd.chapters'); if (statsElement) { let currentChaptersOnSite = parseInt(statsElement.innerText.split('/')[0]); let mySavedChapters = fic.capTotal || parseInt(fic.cap) || 0; if (!isNaN(currentChaptersOnSite) && currentChaptersOnSite > mySavedChapters) { fic.capTotal = currentChaptersOnSite; fic.hasNewChapter = true; achouAlgo++; } } } else { let matches = textToSearch.match(/(?:chapter|capítulo)\s*(\d+)/gi); if(matches && matches.length > 0) { let maxChapterFound = 0; matches.forEach(m => { let num = parseInt(m.match(/\d+/)[0]); if (num > maxChapterFound) maxChapterFound = num; }); let mySavedChapters = fic.capTotal || parseInt(fic.cap) || 0; if (maxChapterFound > mySavedChapters) { fic.capTotal = maxChapterFound; fic.hasNewChapter = true; achouAlgo++; } } } } catch(e) {} } await saveAllData(); renderGrids(); btn.innerHTML = "Sondagem: Buscar Novos Capítulos na Fonte"; btn.disabled = false; if(achouAlgo > 0) alert(`Sondagem concluída. Verificação retornou ${achouAlgo} registro(s) estendido(s).`); else alert("Sondagem concluída. Obras estabilizadas."); }
+      
+      // Automação da Fonte Remota com Detecção de Tipo de Link
+      async function autoImportLink() { 
+          let url = _('inp-auto-link').value.trim(); 
+          if(!url) return alert("Forneça uma URL de origem."); 
+          if(!url.startsWith('http')) url = 'https://' + url; 
+          
+          // Detecção Automática do Tipo de Obra
+          let tipoSelector = _('inp-tipo');
+          if (url.includes('.epub') || url.includes('.pdf') || url.includes('amazon.com')) {
+              tipoSelector.value = "Livro Publicado";
+          } else if (url.includes('archiveofourown.org') || url.includes('wattpad.com') || url.includes('fanfiction.net')) {
+              tipoSelector.value = "Fanfic";
+          }
+  
+          let btn = _('btn-auto-import'); btn.innerText = "Interrogando Fonte..."; btn.disabled = true; 
+          try { 
+              let res = await fetch(`https://api.allorigins.win/get?url=${encodeURIComponent(url)}`); 
+              let data = await res.json(); 
+              let doc = new DOMParser().parseFromString(data.contents, "text/html"); 
+              
+              let title = doc.querySelector('meta[property="og:title"]')?.content || doc.title || ''; 
+              let image = doc.querySelector('meta[property="og:image"]')?.content || ''; 
+              let desc = doc.querySelector('meta[property="og:description"]')?.content || doc.querySelector('meta[name="description"]')?.content || ''; 
+              
+              if (url.includes('archiveofourown.org')) { 
+                  let aTit = doc.querySelector('h2.title')?.innerText; 
+                  let aAut = doc.querySelector('h3.byline')?.innerText; 
+                  let aDesc = doc.querySelector('.summary blockquote')?.innerText; 
+                  let aTags = Array.from(doc.querySelectorAll('.freeform.tags a')).map(t => t.innerText).join(', ');
+                  let aWar = Array.from(doc.querySelectorAll('.warnings.tags a')).map(t => t.innerText).join(', ');
+                  let aCap = doc.querySelector('dd.chapters')?.innerText.split('/')[0];
+                  let aFandom = Array.from(doc.querySelectorAll('.fandom.tags a')).map(t => t.innerText).join(', ');
+                  let aShipp = Array.from(doc.querySelectorAll('.relationship.tags a')).map(t => t.innerText).join(', ');
+  
+                  if(aTit) title = aTit; 
+                  if(aAut) _('inp-aut').value = aAut.replace('\n', '').trim(); 
+                  if(aDesc) desc = aDesc; 
+                  if(aTags) _('inp-tag').value = aTags;
+                  if(aWar) _('inp-war').value = aWar;
+                  if(aCap) _('inp-cap').value = aCap;
+                  if(aFandom && _('inp-fandom')) _('inp-fandom').value = aFandom;
+                  if(aShipp && _('inp-shipp')) _('inp-shipp').value = aShipp;
+              } 
+              
+              if(title) _('inp-tit').value = title.trim(); 
+              if(desc) _('inp-syn').value = desc.trim(); 
+              _('inp-lnk').value = url; 
+              
+              if(image) { 
+                  try { 
+                      let imgRes = await fetch(`https://api.allorigins.win/raw?url=${encodeURIComponent(image)}`); 
+                      let blob = await imgRes.blob(); 
+                      let reader = new FileReader(); 
+                      reader.onloadend = () => { 
+                          tempAutoCover = reader.result; 
+                          _('cov-preview').src = tempAutoCover; 
+                          _('cov-preview').style.display = 'block'; 
+                          alert("Processo de importação (Completo) finalizado."); 
+                      }; 
+                      reader.readAsDataURL(blob); 
+                  } catch(e) { alert("Processo de importação (Apenas Texto) finalizado."); } 
+              } else { alert("Processo de importação finalizado."); } 
+          } catch(err) { 
+              alert("Falha de conexão com a fonte remota."); 
+          } finally { 
+              btn.innerText = "Extrair Dados"; btn.disabled = false; _('inp-auto-link').value = ''; 
+          } 
+      }
+  
+      function switchView(id) { document.querySelectorAll('.tab').forEach(t => t.classList.remove('active')); document.querySelectorAll('.view').forEach(v => v.classList.remove('active')); let tabTarget = _('tab-'+id); if(tabTarget) tabTarget.classList.add('active'); let viewTarget = _('view-'+id); if(viewTarget) viewTarget.classList.add('active'); if(id === 'biblioteca') renderGrids(); if(id === 'historico') renderHistoryView(); if(id === 'pastas') renderPastas(); if(id === 'perfil') { renderProfileStats(); checkDailyGoalUI(); } }
+      function toggleAdvFilters() { let b = _('adv-filt-box'); b.style.display = b.style.display === 'grid' ? 'none' : 'grid'; }
+      function setStatusTab(s, el) { currentStatusTab = s; document.querySelectorAll('.status-tab').forEach(t => t.classList.remove('active')); el.classList.add('active'); renderGrids(); }
+      
+      function renderHistoryView() { let now = Date.now(); let historyDB = db.map(x => { return { ...x, ts: x.lastRead || parseInt(x.id) }; }).sort((a, b) => b.ts - a.ts); let groups = { '⏳ Registro Diário': [], '🌅 Registro Anterior': [], '📅 Relatório Semanal': [], '🗓️ Relatório Mensal': [], '📚 Arquivo Antigo': [] }; historyDB.forEach(x => { let diffDays = (now - x.ts) / (1000 * 60 * 60 * 24); if (diffDays < 1) groups['⏳ Registro Diário'].push(x); else if (diffDays < 2) groups['🌅 Registro Anterior'].push(x); else if (diffDays <= 7) groups['📅 Relatório Semanal'].push(x); else if (diffDays <= 30) groups['🗓️ Relatório Mensal'].push(x); else groups['📚 Arquivo Antigo'].push(x); }); let gridClasses = `grid ${userGoals.cfgLayout} ${userGoals.cfgTexture} ${userGoals.cfgAnim} ${userGoals.cfgHD === 'on' ? 'ia-hd' : ''}`; let html = ''; for (let g in groups) { if (groups[g].length > 0) { html += `<h4 style="color:var(--primary); margin:15px 0 10px 0; border-bottom:1px solid var(--border); padding-bottom:5px;">${g}</h4><div class="${gridClasses}">`; groups[g].forEach(x => { html += `<div class="card" onclick="openModal('${x.id}')"><div class="card-img-wrapper"><img src="${x.cov||''}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"><div class="fallback-cover" style="display:none;">${x.tit}</div></div><div class="card-info"><div class="card-title">${x.tit}</div><div class="card-author">${x.aut||''}</div></div></div>`; }); html += `</div>`; } } _('h-list').innerHTML = html || '<p style="text-align:center; color:var(--text-muted); padding:20px;">Registro de atividades em branco.</p>'; }
+      function limparHistorico() { if(confirm("Deseja apagar os logs e métricas de atividade recentes? Os registros originais das obras serão mantidos.")) { db.forEach(x => x.lastRead = 0); saveAllData(); renderHistoryView(); alert("Registros apagados com segurança."); } }
+      
+      function renderPastas() { let pastas = {}; db.forEach(x => { if(x.fol) { x.fol.split(',').forEach(f => { let p = f.trim(); if(p) { if(!pastas[p]) pastas[p] = []; pastas[p].push(x); } }); } }); let html = ''; for(let p in pastas) { html += `<div class="folder-card-big" onclick="abrirPasta('${p}')">${pastas[p][0].cov ? `<img src="${pastas[p][0].cov}" class="folder-bg-image" onerror="this.style.display='none'">` : ''}<div class="folder-gradient" style="background: linear-gradient(to top, var(--bg-base), transparent);"></div><div class="folder-name">${p} <span style="font-size:11px; opacity:0.7;">(${pastas[p].length})</span></div></div>`; } _('grid-pastas').innerHTML = html || '<p style="text-align:center; color:var(--text-muted); padding:20px; grid-column:1/-1;">Sem coleções mapeadas.</p>'; }
+      function abrirPasta(p) { currentPasta = p; _('titulo-pasta').innerText = p; _('grid-pastas').style.display = 'none'; _('pasta-aberta').style.display = 'block'; let arr = db.filter(x => x.fol && x.fol.split(',').map(f => f.trim()).includes(p)); let html = ''; arr.forEach(x => { html += `<div class="card" onclick="openModal('${x.id}')"><div class="card-img-wrapper"><img src="${x.cov||''}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"><div class="fallback-cover" style="display:none;">${x.tit}</div></div><div class="card-info"><div class="card-title">${x.tit}</div><div class="card-author">${x.aut||''}</div></div></div>`; }); let gridConteudo = _('grid-pasta-conteudo'); gridConteudo.innerHTML = html; gridConteudo.className = `grid ${userGoals.cfgLayout} ${userGoals.cfgTexture} ${userGoals.cfgAnim} ${userGoals.cfgHD === 'on' ? 'ia-hd' : ''}`; }
+      function fecharPasta() { _('pasta-aberta').style.display = 'none'; _('grid-pastas').style.display = 'grid'; currentPasta = ''; }
+      
+      function changeAvatar(e) { let f = e.target.files[0]; if(f){ let r = new FileReader(); r.onload = ev => { userGoals.avatar = ev.target.result; _('prof-avatar-disp').style.backgroundImage = 'url('+ev.target.result+')'; _('prof-avatar-icon').style.display = 'none'; saveAllData(); }; r.readAsDataURL(f); } }
+      function openProfileEdit() { _('inp-prof-name').value = _('prof-name-disp').innerText; _('modal-perfil').style.display = 'flex'; }
+      function saveProfile() { let n = _('inp-prof-name').value; if(n) { _('prof-name-disp').innerText = n; userGoals.name = n; saveAllData(); } _('modal-perfil').style.display = 'none'; }
+      function configurarPIN() { let n = prompt("Protocolo de Segurança: Estabeleça um PIN numérico (Deixe vazio para desativar):"); userGoals.pin = n || ""; saveAllData(); alert(n ? "Bloqueio ativado." : "Bloqueio desativado."); }
+      function atualizarOfensiva() { let h = new Date().toISOString().split('T')[0]; if(userGoals.lastStreakDate !== h) { if(userGoals.lastStreakDate) { let d = Math.floor((new Date(h)-new Date(userGoals.lastStreakDate))/86400000); if(d === 1) userGoals.streak = (userGoals.streak || 0) + 1; else if(d > 1) userGoals.streak = 1; } else userGoals.streak = 1; userGoals.lastStreakDate = h; saveAllData(); } }
+      
+      function ajustarMetaDiaria(v) { userGoals.metaTarget = Math.max(1, (parseInt(userGoals.metaTarget)||5) + v); _('meta-text-num').innerText = userGoals.metaTarget; saveAllData(); checkDailyGoalUI(); }
+      function ajustarMetaAnual(v) { userGoals.metaAno = Math.max(1, (parseInt(userGoals.metaAno)||50) + v); _('meta-ano-text-num').innerText = userGoals.metaAno; saveAllData(); renderProfileStats(); }
+      
+      function checkMetaDiaria() { let h = new Date().toISOString().split('T')[0]; if(userGoals.metaData !== h) { userGoals.metaData = h; userGoals.metaProg = 0; } userGoals.metaProg = (userGoals.metaProg || 0) + 1; let target = userGoals.metaTarget || 5; if(userGoals.metaProg === target) { alert(`Operação Concluída: Meta diária de leitura alcançada (${target}).`); } checkDailyGoalUI(); }
+      function checkDailyGoalUI() { let h = new Date().toISOString().split('T')[0]; if(userGoals.metaData !== h) { userGoals.metaProg = 0; } let target = userGoals.metaTarget || 5; let p = Math.min(userGoals.metaProg || 0, target); _('meta-text').innerText = `${p}/${target} Lidos Hoje`; _('meta-fill').style.width = `${(p/target)*100}%`; _('meta-text-num').innerText = target; _('meta-ano-text-num').innerText = userGoals.metaAno || 50; }
+      
+      // SORTEIO AUTOMÁTICO (ABRE A OBRA SOZINHO E RÁPIDO)
+      function abrirRoleta() { _('modal-roleta').style.display = 'flex'; _('roleta-resultado').innerHTML = "Aguardando inicialização..."; _('btn-spin').disabled = false; _('btn-spin').innerText = "Iniciar Execução"; }
+      function girarRoleta() { 
+          let e = db.filter(x => padronizarTexto(x.sta) === 'para ler' || padronizarTexto(x.sta) === 'lendo'); 
+          if(e.length === 0) return _('roleta-resultado').innerText = "Erro: Ausência de obras em fila correspondente."; 
+          _('btn-spin').disabled = true; _('btn-spin').innerText = "Processando Banco...";
+          _('roleta-resultado').innerText = "Executando varredura algorítmica..."; 
+          setTimeout(() => { 
+              let s = e[Math.floor(Math.random() * e.length)]; 
+              _('roleta-resultado').innerHTML = `<strong style="color:var(--primary); font-size:22px; text-transform:uppercase;">${s.tit}</strong><br><br><span style="font-size:12px; color:var(--text-muted);">Estabelecendo conexão com o registro...</span>`; 
+              setTimeout(() => {
+                  _('modal-roleta').style.display = 'none';
+                  openModal(s.id);
+              }, 1800);
+          }, 1200); 
+      }
+      
+      function buildThemesUI() { let html = ''; for(let key in THEMES) { html += `<div class="theme-circle" id="theme-btn-${key}" style="background:${THEMES[key].grad};" onclick="setTheme('${key}')"></div>`; } _('themes-container').innerHTML = html; }
+      function setTheme(t) { userGoals.theme = t; applyTheme(); saveAllData(); }
+      function applyTheme() { let t = THEMES[userGoals.theme] || THEMES['duskwood']; document.documentElement.style.setProperty('--primary', t.p); document.documentElement.style.setProperty('--primary-grad', t.grad); document.querySelectorAll('.theme-circle').forEach(e => e.classList.remove('active')); if(_(`theme-btn-${userGoals.theme}`)) _(`theme-btn-${userGoals.theme}`).classList.add('active'); }
+      
+      function renderProfileStats() { 
+          let concluidas = db.filter(x => padronizarTexto(x.sta) === 'concluido').length; _('s-tot').innerText = db.length; _('s-con').innerText = concluidas; 
+          let palavras = 0, totalCaps = 0, sumRat = 0, ratCt = 0, aut = {}, gn = {}; let toRead = 0, dropped = 0;
+          
+          db.forEach(x => { 
+              palavras += (parseInt(x.wds) || 0); totalCaps += (parseInt(x.cap) || 0); 
+              if(parseFloat(x.rat)){ sumRat+=parseFloat(x.rat); ratCt++; } 
+              if(x.aut){ let a = x.aut.trim(); aut[a] = (aut[a] || 0) + 1; } 
+              if(x.tag) x.tag.split(',').forEach(t => { let g = t.trim(); if(g && !g.includes('<span')) gn[g] = (gn[g] || 0) + 1; });
+              if(padronizarTexto(x.sta) === 'para ler') toRead++;
+              if(padronizarTexto(x.sta) === 'dropado') dropped++;
+          }); 
+          
+          let rawLevel = 1 + Math.floor(db.length / 5) + Math.floor(concluidas / 2); _('user-level').innerText = rawLevel; 
+          let totalXp = (db.length * 10) + (concluidas * 25) + totalCaps; _('user-xp-bar').style.width = Math.min((totalXp / (rawLevel * 50)) * 100, 100) + '%'; 
+          _('p-streak').innerText = `🔥 ${userGoals.streak || 0} Dias de Ofensiva`; 
+          
+          let wpm = parseInt(userGoals.wpm) || 200; let horasLidas = Math.floor(palavras / wpm / 60); let pagsCalculadas = Math.floor(palavras / 250);
+          _('p-time').innerText = `${horasLidas} H`; _('p-toread').innerText = toRead; _('p-dropped').innerText = dropped; _('p-pages').innerText = pagsCalculadas;
+  
+          let favG = "-"; let favGMax = 0; for(let g in gn){ if(gn[g] > favGMax){ favGMax = gn[g]; favG = g; } }
+          _('p-favgenre').innerText = favG;
+          
+          let mediaCalculada = ratCt > 0 ? (sumRat/ratCt).toFixed(1) : '0.0';
+          _('p-avg-rat-profile').innerText = mediaCalculada;
+  
+          if(!userGoals.tituloCustom){ let tl = "Estagiário de Leitura"; if(rawLevel>10) tl="Leitor Constante"; if(rawLevel>30) tl="Curador Nível 2"; if(rawLevel>50) tl="Especialista Sênior"; _('prof-title').innerText = tl; }
+          _('s-avg-rat').innerText = mediaCalculada; _('s-taxa-con').innerText = db.length > 0 ? Math.round((concluidas/db.length)*100) + '%' : '0%'; 
+          let mt="", mc=0; db.forEach(x=>{if(parseInt(x.cap)>mc){mc=parseInt(x.cap);mt=x.tit;}}); _('s-max-cap').innerText = mt ? `${mt} (${mc} caps)` : '-'; let fa="", faQ=0; for(let a in aut){if(aut[a]>faQ){faQ=aut[a];fa=a;}} _('s-fav-aut').innerText = fa ? `${fa} (${faQ} obras)` : '-'; 
+  
+          let mAno = parseInt(userGoals.metaAno) || 50; _('meta-ano-text').innerText = `${concluidas}/${mAno} Obras Finalizadas`; _('meta-ano-fill').style.width = `${Math.min((concluidas/mAno)*100, 100)}%`;
+      }
+      
+      function openUserStats() { renderAdvancedStatsData(); _('modal-estatisticas').style.display = 'flex'; }
+      function renderAdvancedStatsData() { let gn = {}; db.forEach(x => { if(x.tag) x.tag.split(',').forEach(t => { let g = t.trim(); if(g && !g.includes('<span')) gn[g] = (gn[g] || 0) + 1; }); }); let st = Object.entries(gn).sort((a,b) => b[1] - a[1]); let html = ''; let pc = ['#ff4b1f','#00c6ff','#f9d423','#8e2de2','#00e676','#ff007f','#a8ff78','#ff7eb3']; st.forEach(([g,q], i) => { let ptR = db.length > 0 ? Math.round((q / db.length) * 100) : 0; let cl = pc[i % pc.length]; html += `<div class="stat-row"><span style="font-weight:bold;color:var(--text-main);display:flex;align-items:center;gap:8px;"><div style="width:10px;height:10px;border-radius:50%;background:${cl};"></div>${g}</span><span style="color:var(--primary);font-weight:900;">${q} (${ptR}%)</span></div>`; }); _('s-g-list').innerHTML = html || '<p style="color:var(--text-muted);font-size:12px;">Métricas inconclusivas.</p>'; }
+      function exportData() { let d="data:text/json;charset=utf-8,"+encodeURIComponent(JSON.stringify({db:db,goals:userGoals})); let a=document.createElement('a'); a.href=d; a.download="nymos_backup_pro.json"; a.click(); }
+      function importData(e) { let f=e.target.files[0]; if(!f) return; let r=new FileReader(); r.onload=async(ev)=>{ try{ let c=JSON.parse(ev.target.result); if(c.db){ c.db.forEach(n=>{ if(!db.find(x=>x.id==n.id)) db.push(n); }); if(c.goals) userGoals=c.goals; await saveAllData(); alert("Integração de backup efetuada com sucesso."); location.reload(); } }catch(err){alert("Erro fatal ao ler o arquivo json.");} }; r.readAsText(f); }
+      function exportarTXT() { let t="Título;Autor;Tipo;Status;Capítulos;Nota;Palavras;Tags;Fandom;Shipp;Idioma;DataInicio\n"; db.forEach(x=>t+=`${x.tit};${x.aut||''};${x.tipo||''};${x.sta};${x.cap||0};${x.rat||0};${x.wds||0};${(x.tag||'').replace(/<[^>]*>?/gm, '')};${x.fandom||''};${x.shipp||''};${x.lang||''};${x.startd||''}\n`); let a=document.createElement('a'); a.href="data:text/csv;charset=utf-8,"+encodeURIComponent(t); a.download="nymos_planilha.csv"; a.click(); }
+      function resetDatabase() { if(prompt("Aviso de Segurança Crítica! Digite a senha: DELETAR TUDO") === "DELETAR TUDO") { idb.set('db', []); idb.set('goals', {}); alert("Formatação global completa."); location.reload(); } }
+      function populateChips() { _('c-tag').innerHTML="Romance, BL, Fantasia, Ação, Drama, Ficção Científica, Mistério, Terror, Sobrenatural, Slice of Life, Histórico, Esportes, Yuri".split(', ').map(x=>`<span class="chip" onclick="document.getElementById('inp-tag').value+='${x}, '">${x}</span>`).join(''); _('c-war').innerHTML="Violência, Sangue, Morte, Abuso, Tortura, Transtornos Mentais, Drogas, Gore, Relacionamento Abusivo, Automutilação".split(', ').map(x=>`<span class="chip" onclick="document.getElementById('inp-war').value+='${x}, '">${x}</span>`).join(''); }
+  </script>
+  </body>
+  </html>
+
